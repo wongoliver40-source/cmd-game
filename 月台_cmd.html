@@ -1,0 +1,3411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
+<title>月台 — console</title>
+<style>/* ==========================================================
+   月台 —— console edition
+   ========================================================== */
+
+:root{
+  --bg:#1c1c1c;
+  --screen:#0c0c0c;
+  --bar:#202020;
+  --fg:#c8c8c8;
+  --dim:#8b8b8b;
+  --bright:#f2f2f2;
+  --accent:#d8bd84;
+  --cyan:#7fc7c7;
+  --red:#d97b7b;
+  --mono:"Cascadia Mono","Consolas","Lucida Console","MS Gothic","MingLiU","新細明體","Courier New",monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{
+  margin:0;height:100%;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--mono);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+#desk{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  background:linear-gradient(155deg,#262626 0%,#191919 45%,#0f0f0f 100%);
+}
+
+/* ---- 視窗 ---- */
+#win{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;
+  margin:10px 10px 0;
+  border:1px solid #3c3c3c;
+  background:var(--screen);
+  box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px #000;
+}
+
+#bar{
+  flex:0 0 28px;
+  display:flex;align-items:center;
+  background:linear-gradient(180deg,#0058ee 0%,#3a93ff 8%,#0054e3 40%,#0054e3 88%,#003bb0 100%);
+  border-bottom:1px solid #003bb0;
+  user-select:none;
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  font-size:11.5px;font-weight:700;
+  color:#fff;
+  text-shadow:1px 1px 1px rgba(0,0,0,.45);
+}
+#bar .ic{
+  padding:0 9px 0 11px;font-size:10px;color:#cfe1ff;
+}
+#bar .ttl{flex:1;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .btns{display:flex;align-self:stretch;align-items:center;padding-right:3px}
+#bar .btns i{
+  width:21px;height:19px;margin-left:2px;
+  display:grid;place-items:center;
+  font-style:normal;font-size:9px;color:#fff;
+  background:linear-gradient(180deg,#5aa2f6,#1b62d6 60%,#1554bd);
+  border:1px solid #fff;border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+  cursor:pointer;
+  transition:filter .12s;
+}
+#bar .btns i:hover{filter:brightness(1.18)}
+#bar .btns .b-cls{
+  background:linear-gradient(180deg,#f08a7a,#cf3b2b 45%,#b32418);
+  margin-left:3px;
+}
+#bar .btns .b-cls:hover{filter:brightness(1.15)}
+
+/* ---- 畫面 ---- */
+#screen{
+  flex:1;min-height:0;
+  overflow-y:auto;overflow-x:hidden;
+  padding:14px 18px 34px 18px;
+  font-size:15px;
+  line-height:1.68;
+  color:var(--fg);
+  scrollbar-width:thin;
+  scrollbar-color:#3a3a3a #0c0c0c;
+}
+#screen::-webkit-scrollbar{width:12px}
+#screen::-webkit-scrollbar-track{background:#0c0c0c}
+#screen::-webkit-scrollbar-thumb{background:#3a3a3a;border:3px solid #0c0c0c}
+#screen::-webkit-scrollbar-thumb:hover{background:#4c4c4c}
+
+#out{display:block}
+.ln{white-space:pre-wrap;word-break:break-word;margin:0;min-height:1.68em}
+
+.narr{color:#9c9c9c;padding-left:2ch}
+.say{color:#e4e4e4;padding-left:2ch}
+.say .who{color:var(--cyan)}
+.say .who::after{content:"："}
+
+.scene{color:#6f6f6f;margin:14px 0 8px;letter-spacing:.06em}
+.chapter{color:var(--accent);margin:24px 0 12px;letter-spacing:.08em}
+.novel{color:#a79d87;padding-left:3ch}
+.choice-item{color:#dcdcdc;padding-left:2ch}
+.choice-item b{color:var(--cyan);font-weight:400}
+.hint{color:#6d6d6d}
+.ok{color:#8fc78f}
+.err{color:var(--red)}
+.big{color:var(--bright)}
+.rule{color:#3d3d3d}
+.center{text-align:left}
+
+/* ---- 刪檔時的雜訊 ---- */
+#screen.glitch{animation:glitch .16s steps(2,end) 10}
+@keyframes glitch{
+  0%{filter:none;transform:translateX(0)}
+  50%{filter:invert(1);transform:translateX(2px)}
+  100%{filter:none;transform:translateX(0)}
+}
+
+/* ---- color 指令 ---- */
+#screen.c-green .ln,#screen.c-green #cmd,#screen.c-green #ps1{color:#7fd18a !important}
+#screen.c-red .ln,#screen.c-red #cmd,#screen.c-red #ps1{color:#e0897f !important}
+#screen.c-amber .ln,#screen.c-amber #cmd,#screen.c-amber #ps1{color:#e0c07a !important}
+#screen.c-blue .ln,#screen.c-blue #cmd,#screen.c-blue #ps1{color:#8fb8e6 !important}
+#screen.c-green #bar .ttl,#screen.c-red #bar .ttl,
+#screen.c-amber #bar .ttl,#screen.c-blue #bar .ttl{color:#d7d7d7}
+
+/* ---- 提示列 ---- */
+#prompt{display:flex;align-items:baseline;margin-top:2px}
+#ps1{white-space:pre;color:#c8c8c8}
+#cmd{
+  flex:1;min-width:0;
+  background:transparent;border:0;outline:0;
+  color:var(--bright);
+  font:inherit;line-height:inherit;
+  padding:0;margin:0;
+  caret-color:var(--bright);
+}
+
+#tip{
+  flex:0 0 auto;
+  padding:3px 12px 4px;
+  background:#0f0f0f;
+  border-top:1px solid #1c1c1c;
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  font-size:10px;letter-spacing:.02em;
+  color:#5f5f5f;
+  user-select:none;
+}
+
+/* 閃爍的區塊游標（指令提示時顯示在輸入框後） */
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+@media (max-width:700px){
+  #win{margin:0;border-left:0;border-right:0}
+  #bar{flex-basis:26px;font-size:11px}
+  #bar .btns i{width:19px;height:17px}
+  #screen{padding:10px 12px 26px;font-size:13.5px;line-height:1.7}
+  #tip{font-size:9.5px;padding:3px 8px}
+  .tb-app{max-width:180px}
+}
+
+@media (max-width:420px){
+  #screen{font-size:12.5px}
+}
+
+/* ==========================================================
+   工作列 / XP 對話框 / 黑畫面
+   ========================================================== */
+#win{transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .32s ease}
+#win.min{transform:translateY(calc(100% + 60px));opacity:0;pointer-events:none}
+#win.closing{opacity:0;transform:scale(.985)}
+
+#desk.maxed #win{margin:0;border:0}
+
+#taskbar{
+  flex:0 0 30px;
+  display:flex;align-items:center;
+  background:linear-gradient(180deg,#3f8cf3 0%,#245edb 9%,#245edb 88%,#1c4fbe 100%);
+  border-top:1px solid #1b4bb0;
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  font-size:11px;color:#fff;
+  user-select:none;
+  position:relative;z-index:40;
+}
+.tb-start{
+  height:100%;display:flex;align-items:center;gap:5px;
+  padding:0 22px 0 9px;
+  background:linear-gradient(180deg,#57b957 0%,#2f8f2f 12%,#3aa53a 52%,#1e6f1e 100%);
+  border-right:1px solid #14561b;
+  border-radius:0 12px 12px 0;
+  font-weight:700;font-style:italic;font-size:12px;
+  text-shadow:1px 1px 1px rgba(0,0,0,.45);
+  cursor:pointer;
+}
+.tb-start:hover{filter:brightness(1.12)}
+.tb-flag{font-size:10px;font-style:normal}
+.tb-app{
+  display:flex;align-items:center;gap:6px;
+  height:22px;padding:0 10px;margin-left:4px;
+  max-width:300px;overflow:hidden;white-space:nowrap;
+  background:linear-gradient(180deg,#4f96f5,#2b6fd9);
+  border:1px solid #1c4fbe;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  cursor:pointer;
+}
+.tb-app:hover{background:linear-gradient(180deg,#5fa2f7,#3379e2)}
+.tb-app.mini{background:linear-gradient(180deg,#2f74d6,#1f5cbb)}
+.tb-ico{font-size:9px;opacity:.9}
+.tb-tray{
+  margin-left:auto;height:100%;
+  display:flex;align-items:center;
+  padding:0 12px 0 14px;
+  background:linear-gradient(180deg,#1e8be0,#1470c4);
+  border-left:1px solid #1b4bb0;
+}
+.tb-clock{font-size:11px;letter-spacing:.02em;text-shadow:1px 1px 1px rgba(0,0,0,.4)}
+
+/* ---- XP 對話框 ---- */
+#xp-dlg{position:absolute;inset:0;z-index:90;display:grid;place-items:center;background:rgba(0,0,0,.25)}
+.xp-win{
+  width:min(410px,88vw);
+  background:#ece9d8;
+  border:1px solid #0831d9;
+  box-shadow:4px 4px 14px rgba(0,0,0,.45);
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  font-size:12px;color:#000;
+  animation:xpIn .16s ease-out;
+}
+@keyframes xpIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.xp-bar{
+  height:27px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 3px 0 7px;
+  background:linear-gradient(180deg,#0058ee 0%,#3a93ff 8%,#0054e3 40%,#0054e3 88%,#003bb0 100%);
+  color:#fff;font-weight:700;font-size:12px;
+  text-shadow:1px 1px 1px rgba(0,0,0,.4);
+}
+.xp-x{
+  width:21px;height:19px;
+  background:linear-gradient(180deg,#f08a7a,#cf3b2b 45%,#b32418);
+  border:1px solid #fff;border-radius:2px;
+  color:#fff;font-size:9px;line-height:1;
+  display:grid;place-items:center;
+}
+.xp-x:hover{filter:brightness(1.15)}
+.xp-body{display:flex;gap:14px;padding:20px 18px 10px}
+.xp-icon{
+  flex:0 0 34px;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f26a5a,#c31d0f);
+  color:#fff;font-weight:700;font-size:19px;
+  display:grid;place-items:center;
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.25);
+}
+.xp-text{flex:1;line-height:1.6}
+.xp-text strong{display:block;font-size:12.5px;margin-bottom:6px}
+.xp-text p{margin:0;color:#333}
+.xp-btns{display:flex;justify-content:flex-end;gap:8px;padding:10px 18px 16px}
+.xp-btns button{
+  min-width:84px;padding:4px 12px;
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;font-size:12px;color:#000;
+  background:linear-gradient(180deg,#fdfdfd,#ece9d8 60%,#dcd6c4);
+  border:1px solid #7f9db9;border-radius:3px;
+  box-shadow:inset 0 1px 0 #fff;
+}
+.xp-btns button:hover{border-color:#e8a200;background:linear-gradient(180deg,#fffef8,#ffe9b0 60%,#f5d98a)}
+.xp-btns button:active{background:linear-gradient(180deg,#dcd6c4,#ece9d8)}
+
+/* ---- 假重開機 ---- */
+#reboot{position:absolute;inset:0;z-index:96;background:#000;overflow:hidden;cursor:pointer}
+#reboot::after{
+  content:"點擊可略過";position:absolute;right:16px;bottom:12px;
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.32);
+  pointer-events:none;
+}
+#reboot .rb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+.rb-shutdown{background:radial-gradient(ellipse at 50% 35%,#6d8ee6 0%,#4a6cc9 60%,#3a5bb5 100%);color:#fff;font-family:"Tahoma","Microsoft JhengHei",sans-serif}
+.sd-logo{font-size:26px;font-weight:300;letter-spacing:.04em}
+.sd-logo b{color:#f2a33c;font-weight:700}
+.sd-text{margin-top:28px;font-size:13px;letter-spacing:.06em}
+.sd-bar{width:190px;height:9px;margin-top:18px;border:1px solid rgba(255,255,255,.65);padding:1px;overflow:hidden}
+.sd-bar i{display:block;height:100%;width:35%;background:#fff;animation:sdbar 1.5s linear infinite}
+@keyframes sdbar{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+.sd-foot{margin-top:14px;font-size:11px;color:rgba(255,255,255,.72)}
+
+.rb-bios{background:#000;align-items:flex-start;justify-content:flex-start;padding:7vh 7vw}
+.rb-bios pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.68;color:#c9c9c9;white-space:pre-wrap}
+
+.rb-boot{background:#000;gap:24px}
+.bt-logo{display:flex;align-items:baseline;gap:9px;font-family:"Tahoma",sans-serif;color:#fff}
+.bt-ms{font-size:10px;color:#c9d6ee;letter-spacing:.04em}
+.bt-win{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.bt-xp{font-size:20px;font-weight:700;color:#f2a33c}
+.bt-bar{position:relative;width:196px;height:14px;border:1px solid #4a4a4a;overflow:hidden}
+.bt-bar i{position:absolute;top:2px;left:0;width:13px;height:8px;background:#3f7fd0;animation:btmove 2s linear infinite}
+.bt-bar i:nth-child(2){animation-delay:.15s}
+.bt-bar i:nth-child(3){animation-delay:.3s}
+@keyframes btmove{0%{transform:translateX(-16px)}100%{transform:translateX(200px)}}
+.bt-foot{position:absolute;bottom:12%;font-size:10px;color:#8a8a8a;font-family:"Tahoma",sans-serif}
+
+.rb-oobe{background:#3a6ea5}
+.ob-win{
+  display:flex;width:min(760px,94vw);background:#fff;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  animation:xpIn .3s ease-out;
+}
+.ob-side{flex:0 0 190px;padding:26px 20px;background:linear-gradient(160deg,#0a246a,#2d5bb9 70%,#3f7bd0);color:#fff}
+.ob-brand{font-size:19px;font-weight:700}
+.ob-brand span{color:#f2a33c}
+.ob-side-txt{margin-top:26px;font-size:11px;line-height:1.9;color:#cfe0ff}
+.ob-main{flex:1;padding:26px 28px 24px;color:#1a1a1a;min-width:0}
+.ob-main h2{margin:0 0 8px;font-size:16px;font-weight:700}
+.ob-sub{margin:0 0 18px;font-size:11.5px;color:#555}
+.ob-steps{list-style:none;margin:0 0 16px;padding:0;font-size:12px}
+.ob-steps li{padding:5px 0 5px 22px;position:relative;color:#999}
+.ob-steps li::before{content:"○";position:absolute;left:2px;color:#bbb}
+.ob-steps li.on{color:#1a1a1a}
+.ob-steps li.on::before{content:"●";color:#2f7d32}
+.ob-user{font-size:12px;margin:0 0 16px;color:#1a1a1a}
+.ob-user b{color:#0a246a}
+.ob-prog{height:14px;border:1px solid #b0b0b0;background:#f4f4f4;overflow:hidden}
+.ob-prog i{display:block;height:100%;width:0;background:linear-gradient(180deg,#9cd09c,#4a9a4a);animation:obprog 3.3s linear forwards}
+@keyframes obprog{0%{width:0}55%{width:45%}80%{width:78%}100%{width:100%}}
+
+@media (max-width:700px){
+  .ob-win{flex-direction:column}
+  .ob-side{flex:0 0 auto;padding:16px 18px}
+  .ob-side-txt{margin-top:8px}
+  .ob-main{padding:18px}
+}
+
+#desk.bliss{background:
+  radial-gradient(115% 58% at 50% 118%,#7fb04a 0%,#5f8f2e 42%,rgba(95,143,46,0) 43%),
+  linear-gradient(180deg,#2f6fd0 0%,#7fb2e8 42%,#dfeef8 58%,#8fbf4a 58%,#6f9c33 100%)}
+
+/* ---- 藍屏 ---- */
+#bsod{
+  position:absolute;inset:0;z-index:97;overflow:hidden;
+  background:#0000aa;color:#fff;cursor:pointer;
+  font-family:"Lucida Console","Consolas","MingLiU","新細明體",monospace;
+  font-size:13.5px;line-height:1.55;
+  padding:6vh 7vw;
+}
+.bs-text{white-space:pre-wrap;max-width:96ch}
+.bs-line{
+  position:absolute;left:0;right:0;bottom:15vh;text-align:center;
+  font-family:"Tahoma","Microsoft JhengHei",sans-serif;
+  font-size:clamp(18px,2.6vw,28px);letter-spacing:.22em;text-indent:.22em;
+  opacity:0;transition:opacity 1.2s ease;
+}
+.bs-line.on{opacity:1}
+.bs-line::after{
+  content:"▌";font-size:.7em;vertical-align:.1em;margin-left:.2em;
+  animation:blink 1s steps(1) infinite;
+}
+</style>
+</head>
+<body><div id="desk">
+  <div id="win">
+    <div id="bar">
+      <span class="ic">▣</span>
+      <span class="ttl">命令提示字元 — 月台</span>
+      <span class="btns"><i class="b-min" title="最小化">─</i><i class="b-max" title="最大化">▢</i><i class="b-cls" title="關閉">✕</i></span>
+    </div>
+    <div id="screen">
+      <div id="out"></div>
+      <div id="prompt">
+        <span id="ps1">C:\月台&gt;</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="輸入指令">
+      </div>
+    </div>
+    <div id="tip">Enter 繼續　·　按住 Ctrl 快進　·　輸入 help 看指令</div>
+  </div>
+
+  <div id="taskbar">
+    <div class="tb-start" id="tb-start"><span class="tb-flag">▰</span>開始</div>
+    <div class="tb-app" id="tb-app"><span class="tb-ico">▣</span>月台 — 命令提示字元</div>
+    <div class="tb-tray"><span class="tb-clock" title="2013/04/08">下午 04:20</span></div>
+  </div>
+
+  <div id="xp-dlg" hidden>
+    <div class="xp-win">
+      <div class="xp-bar">
+        <span class="xp-title">月台.exe</span>
+        <button class="xp-x" id="xp-x">✕</button>
+      </div>
+      <div class="xp-body">
+        <div class="xp-icon">✕</div>
+        <div class="xp-text">
+          <strong>月台.exe 沒有回應</strong>
+          <p>程式沒有回應。您要立即結束這個程式嗎？</p>
+        </div>
+      </div>
+      <div class="xp-btns">
+        <button data-xp="end">立即結束</button>
+        <button data-xp="cancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reboot" hidden></div>
+
+  <div id="bsod" hidden>
+    <div class="bs-text"></div>
+    <div class="bs-line"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   《月台》劇本
+   @bg 色調｜@scene 日期|地點｜@ch 章|標題｜@fx｜@mood
+   @style novel｜@choice｜@go｜@route｜@end
+   ========================================================== */
+
+const STORY = {
+
+/* ========================= 序章 ========================= */
+s0: `
+@ch 序章|四月，圖書室
+@scene 四月|放學後・圖書室
+@bg dusk
+@fx dust
+@mood calm
+
+四月。梅雨還沒來，櫻花已經落完了。
+圖書室在四點二十分之後，安靜得像一個被遺忘的抽屜。
+我是圖書委員，二年三班，{name}。
+工作內容很簡單：把書放回原位。
+不是比喻。真的是把書放回原位。
+這份工作有一個好處——
+只要每本書都回到它該在的地方，這個世界看起來就沒有改變。
+我喜歡沒有改變。
+
+那天，窗邊第三排坐了一個人。
+不是來借書的。
+她低著頭寫字，寫得很快，像在追趕什麼。
+我推著還書車經過，看見稿紙上的一行字：
+「列車進站的時候，她還是沒有上車。」
+我停了下來。
+不是因為那行字寫得好。
+是因為我認得那種人。
+
+她抬起頭。
+白露|你站在那裡看多久了？
+我|大概三分鐘。從妳揉掉第三張稿紙開始算。
+白露|變態。
+我|這裡是圖書室，我是圖書委員。
+白露|圖書委員的工作包括看別人寫小說？
+我|不包括。但包括提醒妳，五點關門。
+白露|還有二十分鐘。
+我|還有二十分鐘。
+白露|那你坐著等啊。
+我|……
+我坐下了。
+
+白露|白露。
+我|什麼？
+白露|我的名字。二十四節氣那個。我媽說，生我的時候剛好是白露。
+我|九月八號。
+白露|……你怎麼知道。
+我|圖書委員的職業病。什麼都要歸檔。
+白露|那你幫我歸個檔吧。
+她把那疊稿紙推過來。
+白露|第一章。看完給我意見。
+我|為什麼給我？
+白露|因為這間圖書室裡，只有你會把書放回原位。
+白露|而且你剛剛關窗的時候，先擦了窗台。
+我|……妳有在注意。
+白露|我什麼都注意。只是不講。
+
+她站起來，把書包甩到肩上。
+白露|明天還我。不要弄濕，不要折到，不要在裡面寫字。
+我|那意見寫哪？
+白露|寫在腦子裡。
+
+她走到門口，回頭。
+白露|喂。
+我|嗯？
+白露|你剛剛說「我認得那種人」。
+白露|哪種人？
+我|……站在月台上，卻不搭車的人。
+她看了我兩秒。
+白露|你也是？
+我|我不是。
+白露|騙人。
+門在她身後輕輕帶上。
+
+@bg night
+@fx none
+@mood night
+@scene 四月|夜・自己的房間
+那天晚上，我在書桌前讀完了第一章。
+
+@style novel
+《月台》　第一章
+女孩住在一個很小的城市。
+城市裡有一間圖書室，圖書室有一扇窗，窗外有一條鐵路。
+每天下午四點二十分，會有一班車經過。
+女孩從來沒有搭過那班車。
+她在等一個理由。
+@style normal
+
+第一章的最後，女主角站在月台上，手上拿著一張沒有目的地的車票。
+列車進站。風把她的頭髮吹起來。
+然後故事就停在那裡。
+沒有第二章。
+
+我翻到最後一頁。
+背面有一行鉛筆字，擦了又寫、寫了又擦，紙都快破了：
+「如果有人讀到這裡，請不要問她要去哪裡。」
+我盯著那行字看了很久。
+然後我發現，這句話不是在對讀者說。
+是在對她自己說。
+
+@go c1
+`,
+
+/* ========================= 第一章 ========================= */
+c1: `
+@ch 第一章|借書卡
+@scene 五月|圖書室・黃昏
+@bg library
+@fx dust
+@mood warm
+
+隔天她沒來。
+第三天也沒來。
+第四天，我在窗邊的桌上發現一張紙條：「稿子看完就還。不要弄濕。」
+我把紙條收進口袋。
+然後我發現自己一整天都在摸那個口袋。
+
+我有一個習慣：把借書卡留下來。
+不是規定，是習慣。
+一本書被誰讀過、什麼時候讀、讀了多久，都寫在那一小格裡。
+我覺得那比書的內容更誠實。
+那天我翻開她還回來的《雪國》。
+借書卡上只有一個名字：白露。
+借閱日期：四月二日。
+歸還日期：四月二日。
+同一天。
+她借了，又還了，沒有帶走。
+那時候我還不知道，這對她來說是一種練習。
+
+@bg sky
+@fx none
+@mood calm
+@scene 五月|午休・天台
+
+阿哲把他的炒麵麵包撕成兩半，遞給我一半。
+阿哲|你最近很奇怪。
+我|哪裡奇怪。
+阿哲|你在笑。而且是那種想到什麼東西的笑。很噁心。
+我|……
+阿哲|二年一班，白露，對吧。
+我|你怎麼知道。
+阿哲|全校都知道了。只有你以為自己很神秘。
+他咬了一口麵包，含含糊糊地說。
+阿哲|不過我勸你別太認真。
+我|為什麼。
+阿哲|她七月要轉走。
+我|……誰說的。
+阿哲|教務處。她轉來的時候，學籍就是暫時的，監護人欄位寫的是她阿姨。
+阿哲|而且聽說，她本來就不會待到畢業。
+我|什麼意思。
+阿哲|就是字面上的意思。
+我沒有講話。
+炒麵麵包突然變得很難吞。
+阿哲|喂。
+我|嗯。
+阿哲|你要是想幹嘛，動作快一點。七月很快。
+我|我沒有要幹嘛。
+阿哲|你臉紅了。
+我|太陽曬的。
+阿哲|現在陰天。
+
+@bg library
+@fx dust
+@mood warm
+@scene 五月|圖書室・黃昏
+
+第五天，她出現了。
+趴在桌上睡著，稿紙散了一地。
+我蹲下去撿。
+撿到一半，看到其中一頁的邊角有一行小字，被擦掉又寫、寫了又擦：
+「如果有人在讀這個故事，請你不要讓它結束。」
+我把那頁放回原位，假裝沒看到。
+
+@choice
+- 叫醒她，把稿子遞過去 | +1 | - | c1_a
+- 先把稿紙按頁碼排好，再叫她 | +2 | order | c1_b
+- 坐在對面，等她醒 | +1 | - | c1_c
+`,
+
+c1_a: `
+我|白露。要關門了。
+她睜開眼睛，第一件事是伸手摸稿紙。
+白露|幾點？
+我|五點半。
+白露|……我睡了兩個小時？
+我|差不多。妳的睡相很豪邁。
+白露|殺了你。
+她坐起來，頭髮亂得像鳥窩。
+我忍住沒說。
+@go c1_join
+`,
+
+c1_b: `
+我把散落的稿紙一張一張收好，按頁碼排整齊，放在她手邊。
+然後才敲了敲桌子。
+我|白露。
+白露|……嗯。
+我|妳的稿子，我排好了。
+她愣了一下，低頭看那疊紙。
+白露|你排的？
+我|第十七頁掉在桌下。
+白露|……
+她沒有說謝謝。
+但她把那疊紙抱在懷裡的方式，像抱著什麼很貴重的東西。
+@go c1_join
+`,
+
+c1_c: `
+我坐在對面的椅子上，翻一本已經看過的書。
+翻了二十分鐘，一頁都沒看進去。
+她醒的時候，夕陽正好落在她眼睛上。
+白露|……你看什麼看。
+我|看妳什麼時候醒。
+白露|變態。
+我|這是我今天第三次被這樣罵。
+白露|那你要檢討。
+她把稿紙收好，動作比平常慢。
+@go c1_join
+`,
+
+c1_join: `
+白露|你看完了？
+我|看完了。
+白露|意見。
+我|第一章很好。好到我覺得——
+我|不寫第二章，很過分。
+白露|……沒有第二章。
+我|為什麼？
+白露|因為我不知道結局。
+她看著窗外。
+白露|如果一個故事，不管怎麼寫，最後都只有同一個結局，那還寫它幹嘛？
+我|什麼結局？
+白露|離開。
+
+@choice
+- 「太安靜了。安靜到像不敢寫下去。」 | +2 | honest | c1_2a
+- 「寫得很好。」 | 0 | - | c1_2b
+- 「她為什麼不搭車？」 | +1 | - | c1_2c
+`,
+
+c1_2a: `
+白露|……什麼意思。
+我|妳的女主角一直在等。等理由、等天氣、等一個不會來的人。
+我|她不是不能上車。她是不敢。
+白露|……
+我|所以這個故事才會這麼安靜。因為連作者都在等她動。
+她看著我，很久沒有講話。
+然後她笑了。不是客氣的笑，是被人說中的那種。
+白露|你這個人，講話很難聽。
+我|是妳叫我不要客套的。
+白露|我後悔了。
+白露|……不過，你說對了。
+@go c1_join2
+`,
+
+c1_2b: `
+我|寫得很好。
+白露|……
+白露|謝謝。
+她把稿紙收起來，動作很輕。
+白露|你可以走了。
+我|我說了什麼嗎？
+白露|沒有。你說了很好的話。
+白露|只是我問錯人了。
+我站在那裡，覺得自己好像把什麼東西關上了。
+@go c1_join2
+`,
+
+c1_2c: `
+我|她為什麼不搭車？
+白露|因為那班車不知道要去哪裡。
+我|車票上不是有目的地嗎？
+白露|那張是空的。
+白露|她只是想要一張票。不是想去哪裡。
+我|……
+白露|你懂嗎。有的人需要的是「可以走」這件事。
+白露|不是「走去哪裡」。
+@go c1_join2
+`,
+
+c1_join2: `
+白露|那如果是你，你會怎麼寫？
+白露|最後一頁。
+
+@choice
+- 「讓她搭上車。」 | +2 | train | c1_3a
+- 「讓她在月台上，但有人來陪她。」 | +1 | - | c1_3b
+- 「不要寫結局。」 | +1 | - | c1_3c
+`,
+
+c1_3a: `
+白露|為什麼？
+我|因為她已經在月台上站了太久。
+我|站太久的人，會忘記自己原本想去哪裡。
+白露|那如果她搭上車，發現坐錯了呢？
+我|那她至少知道坐錯。
+我|總比什麼都不知道好。
+白露|……
+白露|你真的很殘忍。
+我|我只是不想騙她。
+白露|可是她是我寫的。
+我|所以她更不應該被騙。
+她低頭看著稿紙，手指在紙邊上磨來磨去。
+白露|……嗯。
+@go c1_end
+`,
+
+c1_3b: `
+我|讓她留在月台上，但有人來陪她。
+白露|誰？
+我|不知道。一個也在等車的人。
+白露|那他們要等多久？
+我|等到其中一個人先開口。
+白露|如果沒有人開口呢？
+我|那就一直等。至少不是一個人等。
+白露|……這樣算好結局嗎？
+我|不算。但比一個人好。
+白露|聽起來很沒出息。
+我|聽起來很溫柔。
+白露|……
+@go c1_end
+`,
+
+c1_3c: `
+我|不要寫結局。
+白露|什麼意思？
+我|故事可以沒有結局，但不能沒有下一頁。
+白露|下一頁寫什麼？
+我|寫她今天吃了什麼、遇見誰、窗外的雲長什麼樣子。
+我|寫她活著。
+白露|……
+白露|那樣的話，故事就永遠不會結束。
+我|嗯。
+白露|聽起來很像在逃避。
+我|有一點。
+白露|……但聽起來很溫柔。
+她把稿紙收進書包，動作很慢。
+@go c1_end
+`,
+
+c1_end: `
+@bg rain
+@fx rain
+@mood sad
+@scene 五月|校門口・雨
+
+那天我們一起走到校門口。
+她撐開一把很舊的折疊傘，傘面有一塊褪色的地方，像被時間磨掉的一小塊。
+白露|{name}。
+我|嗯？
+白露|明天，你還在嗎？
+我|我每天都在。
+白露|……嗯。
+她走進雨裡，沒有再說什麼。
+但我知道她問的不是明天。
+她問的是七月。
+
+@go c2
+`,
+
+/* ========================= 第二章 ========================= */
+c2: `
+@ch 第二章|傘下
+@scene 六月|玄關・大雨
+@bg rain
+@fx rain
+@mood sad
+
+梅雨季來得毫無預告。
+早上還是大太陽，下午最後一節課，天空像被誰擰開。
+我忘了帶傘。
+更正確地說，我帶了傘，但早上拿它墊便當，然後留在教室了。
+我站在玄關看雨。
+雨大到對面的教學樓像隔著一層毛玻璃。
+
+白露|擋路。
+她從旁邊走過去，手上什麼都沒有。
+我|妳也沒帶傘。
+白露|我喜歡淋雨。
+我|會感冒。
+白露|那就感冒。
+她走出三步，制服背就濕了一半。
+頭髮貼在脖子上。
+我看著她的背影，忽然想起她在稿紙上寫的那句話。
+「請你不要讓它結束。」
+
+@choice
+- 追上去，把傘塞給她 | +2 | - | c2_a
+- 追上去，撐同一把傘 | +2 | share | c2_b
+- 站在原地，看她走 | 0 | - | c2_c
+`,
+
+c2_a: `
+我追上去，把書包裡的折疊傘塞進她手裡。
+白露|那你呢？
+我|我是圖書委員。書不能淋濕，人沒關係。
+白露|歪理。
+我|專業素養。
+她撐開傘。深藍色的，邊緣印著小小的星星。
+白露|這把傘很舊。
+我|用了三年。
+白露|你捨不得？
+我|有一點。
+她看了我一眼，然後把傘往我這邊偏了一點。
+白露|那一起。
+我|妳不是說喜歡淋雨？
+白露|現在不喜歡了。
+我們擠在那把小傘下面，肩膀貼著肩膀。
+雨打在傘面上，很吵。
+但那段路，我走得很慢。
+@go c2_join
+`,
+
+c2_b: `
+我追上她，撐開傘。
+傘很小，小到兩個人一定要靠得很近。
+白露|你靠太近。
+我|是傘太小。
+白露|是你的肩膀太寬。
+我|……
+她沒有走開。
+她的頭髮濕了。雨水的味道混著洗髮精的味道。
+我把傘往她那邊偏。
+白露|你半邊都濕了。
+我|沒關係。
+白露|笨蛋。
+她伸手，把傘推回中間。
+我們的手碰到一起，又分開。
+兩個人都假裝沒感覺。
+@go c2_join
+`,
+
+c2_c: `
+我站在原地，看著她走進雨裡。
+走到一半，她停下來，回頭。
+白露|你不追嗎？
+我|……什麼？
+白露|沒事。
+她走了。
+我在玄關站了很久，直到雨變小。
+那天晚上我一直在想：她剛剛，是不是在等我追上去。
+而我為什麼沒有。
+@go c2_join
+`,
+
+c2_join: `
+@bg library
+@fx dust
+@mood warm
+@scene 六月|圖書室・雨聲
+
+隔天她把傘還我。
+傘被擦得很乾淨，連傘骨都擦過，摺痕也重新摺得整整齊齊。
+白露|還你。
+我|不用這麼仔細。
+白露|借的東西，要好好還。
+她頓了一下。
+白露|人也是。
+我|……
+白露|你覺得——
+白露|如果一個人可以選擇留下，卻選擇走，是不是很自私？
+她沒有看我。她在看窗外的雨。
+這是我第一次覺得，她問的不是小說。
+
+@choice
+- 「不是。為了別人才留下來，那才是自私。」 | +2 | truth | c2_2a
+- 「是。所以妳應該留下來。」 | +1 | - | c2_2b
+- 「我不知道。」 | 0 | - | c2_2c
+`,
+
+c2_2a: `
+白露|……
+她轉過來看我。
+白露|你為什麼這樣想。
+我|因為留下來的人，會一輩子覺得自己犧牲了。
+我|然後他會用那件事，去換別人的東西。
+白露|比如？
+我|比如「我為你留下來，所以你要……」
+我|那樣的喜歡，很重。
+白露|……
+白露|你講話真的很像老人。
+我|圖書委員都這樣。
+白露|胡說。
+她笑了，但眼睛沒有在笑。
+白露|那如果，走的那個人也覺得很重呢。
+我|那就告訴留下來的人：我不是不要你，我是想要別的東西。
+我|這兩件事可以同時是真的。
+她看著我，很久。
+白露|……你怎麼會知道這種事。
+我|我不知道。我只是希望有人這樣跟我說。
+白露|……
+她沒有再問。
+@go c2_end
+`,
+
+c2_2b: `
+我|是。所以妳應該留下來。
+白露|……
+她沉默了很久，久到我以為她生氣了。
+白露|你連我是不是在說自己，都不知道。
+我|……什麼？
+白露|沒事。
+白露|你答得很好。真的。
+她低頭，把稿紙上的一行字劃掉，劃得很用力。
+@go c2_end
+`,
+
+c2_2c: `
+我|我不知道。
+白露|嗯。
+白露|誠實。
+她沒有再說什麼。
+但那天她把傘擦得特別久，久到我以為她要把傘擦破。
+@go c2_end
+`,
+
+c2_end: `
+白露|{name}。
+白露|你為什麼每天都來圖書室？
+白露|不是問圖書委員的身分。是問你。
+
+@choice
+- 「因為書放回原位，就不會消失。」 | +2 | self | c2_3a
+- 「因為有人在等。」 | +1 | - | c2_3b
+- 「因為我無聊。」 | 0 | - | c2_3c
+`,
+
+c2_3a: `
+我|因為書放回原位，就不會消失。
+白露|書本來就不會消失。
+我|會。會被借走、被弄丟、被丟掉。
+我|但只要它回來，回到同一個位置，我就會覺得——
+我|這個世界沒有改變。
+白露|……
+白露|你怕改變。
+我|我不是怕。我只是覺得，沒有改變比較好。
+白露|那是一樣的。
+我|……嗯。
+白露|我們兩個真像。
+白露|一個不敢讓故事結束，一個不敢讓書離開。
+她說這句話的時候，語氣很輕。
+但我覺得她不是在嘲笑我。
+@go c2_4
+`,
+
+c2_3b: `
+我|因為有人在等。
+白露|誰？
+我|不知道。就是覺得，如果我每天來，總有一天會等到。
+白露|等到什麼？
+我|等到一件值得改變的事。
+白露|……
+白露|那你等到了嗎？
+我|還在等。
+她笑了。
+白露|你這個人，真的很會講話。
+我|這是真心話。
+白露|我知道。
+白露|所以才更麻煩。
+@go c2_4
+`,
+
+c2_3c: `
+我|因為我無聊。
+白露|……
+白露|哦。
+她把稿紙收起來，動作很快。
+我|怎麼了？
+白露|沒事。圖書委員的答案，很圖書委員。
+那天她比平常早走。
+@go c2_4
+`,
+
+c2_4: `
+@bg dusk
+@fx none
+@mood calm
+@scene 六月|教室・黃昏
+六月，文化祭的準備開始了。
+佈告欄上貼著海報：「文化祭・文藝展　作品募集」。
+我拍了張照傳給她。
+她回了一個字：「無聊。」
+三分鐘後，又傳了一句：「……要交什麼？」
+我看著那行字，笑了很久。
+
+@go c3
+`,
+
+/* ========================= 第三章 ========================= */
+c3: `
+@ch 第三章|停電的夜晚
+@scene 六月|走廊・停電
+@bg blackout
+@fx none
+@mood tense
+
+六月十二日，星期五。
+下午最後一節，整棟教學樓停電。
+應急燈亮起來，綠色的，把每個人的臉照得像鬼。
+走廊上很吵，大家在笑。
+只有圖書室這一邊很安靜。
+我沿著走廊往三樓走，想確認門窗。
+然後我在窗邊看見她。
+
+她抱著一疊稿紙，站在綠光裡，沒有動。
+我|白露？
+白露|……停電了。
+我|嗯。妳怕黑？
+白露|不是。
+白露|停電的時候，我會想到一件事。
+我|什麼事？
+白露|想到這個地方，有一天會沒有我。
+她轉過來，綠色的光落在她臉上。
+白露|很奇怪吧。明明是我要走的，卻是我在捨不得。
+我沒有回答。
+因為我突然發現，我也是那個會被留下來的人。
+
+@bg night
+@fx stars
+@mood night
+@scene 六月|天台・夜
+
+我們上了天台。
+城市在下面亮著，像一盤被打翻的星星。
+風很大，她的頭髮一直往一邊吹。
+白露|{name}，小說你看到哪裡了？
+我|第二章。妳寫到女主角把那張空車票收進口袋。
+白露|嗯。
+白露|那你覺得，她為什麼要收起來？
+我|因為那是她唯一能決定的東西。
+白露|……
+白露|你連這個都懂。
+我|我不懂。我只是猜。
+白露|猜得很準。
+
+她靠在欄杆上。
+白露|七月十五日。早上的飛機。
+我|……
+白露|飛溫哥華。
+白露|我爸在那邊找到工作。所以我們要搬過去。
+白露|很普通的理由吧。一點都不像小說。
+她笑了一下。那個笑很用力。
+
+@choice
+- 「那妳想去嗎？」 | +2 | ask | c3_a
+- 「什麼時候走？」 | +1 | - | c3_b
+- 「……」（沉默） | 0 | - | c3_c
+`,
+
+c3_a: `
+白露|……
+她沒有馬上回答。
+風把她的頭髮吹到臉上，她也沒有撥開。
+白露|你是第一個問這個的人。
+我|他們問什麼？
+白露|「什麼時候走」、「去哪裡」、「會不會回來」。
+白露|沒有人問我想不想。
+白露|好像我很不想，大家就會比較好過。
+我|……
+白露|你想聽真話嗎？
+我|嗯。
+白露|我不知道。
+白露|這是最誠實的答案。
+白露|有的時候我想去。那裡有很多我沒見過的東西，有一間很好玩的書店，還有一個寫作課。
+白露|可是有的時候，我看著這間圖書室，會覺得——
+白露|如果我走了，這裡就沒有人記得我坐過這個位子。
+我|我記得。
+她轉頭看我。
+白露|……
+白露|你這樣講，很不公平。
+我|哪裡不公平？
+白露|因為我會當真。
+@go c3_join
+`,
+
+c3_b: `
+白露|七月十五日。
+我|……還有二十幾天。
+白露|嗯。
+白露|我算過。如果我想回來，最便宜的方法是在西雅圖轉機，再坐十二個小時的巴士。
+我|妳連這個都算？
+白露|我什麼都算。
+白露|可是算得再清楚，也不代表做得到。
+她把手插進口袋，縮了縮脖子。
+白露|風好大。
+@go c3_join
+`,
+
+c3_c: `
+我沒有說話。
+白露|……
+白露|也是。這種事，說什麼都不對。
+她把手插進口袋，縮了縮脖子。
+白露|風好大。我們下去吧。
+@go c3_join
+`,
+
+c3_join: `
+@bg library
+@fx dust
+@mood warm
+@scene 六月|圖書室・深夜
+
+六月下旬。
+我們班決定做「文藝展」：每個人交一件作品，貼在教室牆上。
+白露交了第一章。
+老師說太長，只能節錄。
+她說：「那我不交了。」
+我把稿子拿過來。
+我|我幫妳排版。
+白露|你會排版？
+我|不會。但我會學。
+
+那天晚上，我在家用文書軟體弄到凌晨兩點。
+隔天早上，我把印好的小冊子放在她桌上。
+封面深藍色，標題只有兩個字：《月台》。
+作者欄寫著：白露。
+她翻開第一頁，看了很久。
+白露|……你排的？
+我|字體大小調過，行距也調過。第三章的段落我重新分了一次。
+白露|為什麼是深藍色？
+我|因為月台在晚上，是深藍色的。
+白露|……
+白露|你還幫我寫了版權頁。
+我|「本書由圖書委員手工排版，如有錯字，純屬作者。」
+白露|你給我改掉。
+我|來不及了。已經印了。
+白露|{name}！
+她拿起桌上的書要打我，打到一半，停住了。
+白露|……
+白露|謝謝。
+
+那是她第一次跟我說謝謝。
+說得很小聲，像怕被誰聽見。
+
+@choice
+- 印兩本。一本給妳，一本給我。 | +2 | two | c3_2a
+- 只印一本，給妳。 | +1 | - | c3_2b
+- 多印十本，文化祭擺出來賣。 | +2 | sell | c3_2c
+`,
+
+c3_2a: `
+白露|兩本？
+我|一本妳留著，一本我留著。
+白露|為什麼你也要？
+我|因為我想在妳走了以後，還有一本可以翻。
+她低頭看著封面，手指停在那兩個字上。
+白露|……好。
+白露|那你要好好保管。
+我|我會。
+白露|不可以弄濕。
+我|不會。
+白露|不可以借人。
+我|不借。
+白露|……
+白露|{name}。
+我|嗯？
+白露|你為什麼對我這麼好？
+我張了張嘴。
+答案在喉嚨裡，但我沒讓它出來。
+我|因為妳是我負責的讀者。
+白露|……騙人。
+她說得很大聲，然後自己愣了一下，耳朵紅了。
+@go c3_end
+`,
+
+c3_2b: `
+白露|一本？
+我|一本就夠了。書不是印得多就比較好。
+白露|那你呢？你不留一本？
+我|我看過了。
+白露|看過跟留著不一樣。
+我|……
+我|那我留妳這一本。妳自己再去印一份。
+白露|為什麼。
+我|因為我想留著妳簽名的那本。
+她沒有講話，低頭翻著書頁。
+翻到最後一頁的時候，她停住了。
+那一頁是空白的。
+@go c3_end
+`,
+
+c3_2c: `
+白露|十本？
+我|文化祭可以賣。一本五十塊。
+白露|誰要買。
+我|阿哲會買三本。
+白露|他為什麼要買三本？
+我|一本看，一本收藏，一本傳教。
+白露|……
+她笑出聲。
+那是我第一次聽見她笑出聲音。
+我忽然很想把那個聲音錄下來。
+@go c3_end
+`,
+
+c3_end: `
+@bg library
+@fx dust
+@mood warm
+@scene 七月|圖書室・午後
+
+那天下午，她寫了新的東西，拿給我看。
+
+@style novel
+「列車進站的時候，她站起來了。」
+「她沒有上車。」
+「但她站起來了。」
+@style normal
+
+白露|我只寫到這裡。
+我|這已經是很大的進步了。
+白露|……是嗎。
+我|以前她連站都不站。
+白露|……
+白露|你真的很會看小說。
+我|我只會看。不會寫。
+白露|那就夠了。
+白露|寫的人最怕的，是沒有人真的在看。
+
+她把稿紙收好。
+白露|{name}。
+我|嗯。
+白露|如果有一天，我把結局寫出來了。
+白露|你會想看嗎？
+我|會。
+白露|就算那個結局，不是你想的那樣？
+我|嗯。
+白露|……
+白露|好。
+
+@go c4
+`,
+
+/* ========================= 終章 ========================= */
+c4: `
+@ch 終章|最後一頁
+@scene 七月|文化祭・教室
+@bg festival
+@fx none
+@mood warm
+
+七月十四日，文化祭。
+走廊上擠滿了人，空氣裡有炒麵和糖蘋果的味道。
+我們班的攤位在角落，桌上放著二十本薄薄的小冊子。
+封面深藍，白色的字：《月台》。
+一個上午，賣出了十七本。
+大部分是阿哲的朋友。
+阿哲站在攤位旁邊，像個保鑣。
+
+阿哲|三本。我說到做到。
+我|你哪來那麼多錢。
+阿哲|預支零用錢。
+我|……
+阿哲|你欠我一次。
+
+下午三點，人潮散去。
+桌上剩下三本。
+白露坐在椅子上，用簽字筆在扉頁簽名。
+簽得很慢，很認真。
+像在簽什麼很重要的文件。
+
+阿哲走過來，把我拉到一邊。
+阿哲|她明天早上的飛機。
+我|我知道。
+阿哲|你知道個屁。
+阿哲|你只知道日期，不知道她一直在等誰說一句話。
+我|……
+阿哲|還有。有件事我覺得你該知道。
+阿哲|她不是因為她爸。
+我|什麼？
+阿哲|她阿姨說的。她三月就申請上那邊的寫作學程。自己申請的，申請了半年。
+阿哲|她爸的工作，是後來才決定的。
+我|……
+阿哲|我不是要你生氣。我是覺得，你一直被當成外人，很可憐。
+他拍拍我的肩，走回攤位。
+我站在原地，看著白露。
+她抬起頭，正好跟我對上視線。
+她笑了一下。
+那個笑，跟我第一次見到她的時候一樣。
+很淺，像水面被風吹出的紋路，一下子就沒了。
+
+@bg dusk
+@fx dust
+@mood sad
+@scene 七月|教室・黃昏
+
+文化祭結束，教室裡只剩我們兩個人。
+夕陽從窗戶照進來，把桌椅的影子拉得很長。
+她從書包裡拿出一個牛皮紙袋，放在桌上。
+白露|這個，給你。
+我打開。
+裡面是那本《月台》，還有一張影印紙。
+錄取通知。
+上面寫著她的名字。日期是三月二十日。
+她轉來之前。
+
+白露|你看到了。
+我|……
+我|妳從一開始就打算走。
+白露|嗯。
+我|那妳為什麼要跟我說，是妳爸的工作。
+白露|因為如果我說是我自己要去，你會覺得——
+白露|你會覺得我根本不在乎這裡。
+我|不是嗎？
+白露|不是。
+白露|是因為我在乎，所以我才不敢說。
+白露|我怕說出來，就變成我在挑選你們。
+我|……
+白露|而且，我也怕。
+白露|我怕我去了之後，發現自己其實沒有那麼想走。
+白露|那我就會變成一個，丟下所有人，結果什麼都沒得到的人。
+她講到這裡，聲音有點抖。
+白露|你知道最糟糕的是什麼嗎。
+白露|我寫了那麼多故事，卻寫不出自己的結局。
+白露|因為不管我選哪一個，都會有人受傷。
+白露|所以我一直站在月台上。
+
+教室很安靜。
+我聽見樓下有社團在收攤，鐵架摩擦地面的聲音。
+我|那如果我說，我希望妳留下來呢。
+白露|……
+白露|那我會很開心。
+白露|然後我會恨你。
+白露|因為我會留下來，然後一輩子想，如果當初走了會怎樣。
+白露|最後我會恨你，也會恨我自己。
+我|……
+白露|所以，不要說。
+
+她翻開《月台》的最後一頁。
+那一頁是空白的。
+白露|這是作者的特權。
+白露|你想寫什麼，就寫什麼。
+她把簽字筆放在我手上。
+白露|明天不用來送我。
+我|為什麼？
+白露|因為我會哭。
+白露|我不想讓你看到。
+
+@choice
+- 在最後一頁寫下：「我會去。」 | 0 | - | final_a
+- 在最後一頁寫下：「留下來。」 | 0 | - | final_b
+- 把空白的一頁，留在那裡。 | 0 | - | final_c
+`,
+
+/* ---------- A ---------- */
+final_a: `
+我拿起筆。
+在最後一頁寫下三個字：「我會去。」
+我把書推回去。
+白露|……這是什麼意思。
+我|不是「留下來」。是「我會去」。
+我|我不會等妳。等太被動了。
+白露|……
+我|妳去妳想去的地方。我去我想去的地方。
+我|然後我們在那裡見。
+白露|你怎麼知道我會想見你。
+我|我不知道。
+我|但我知道，如果我不去，我會後悔一輩子。
+白露|……
+白露|你說得好像很簡單。
+我|不簡單。我算過了。
+我|機票、簽證、學費。我全部算過了。
+我|算得出來，就代表做得到。
+她看著我，眼睛紅了。
+白露|你這個笨蛋。
+白露|你知不知道，這種話說出來，就要負責。
+我|我知道。
+我|我從四月就開始負責了。
+
+@route
+`,
+
+/* ---------- B ---------- */
+final_b: `
+我拿起筆。
+在最後一頁寫下三個字：「留下來。」
+寫完我就後悔了。
+因為我知道，這句話不是她需要聽的。
+是我需要說的。
+
+我把那一頁撕下來，摺好，放進口袋。
+白露|你寫了什麼？
+我|……沒什麼。
+白露|騙人。
+我|……三個字。
+她看了我很久，然後伸手，把那一頁從我口袋裡拿出來。
+她看完，沒有講話。
+白露|……
+白露|你知道嗎，我剛才有一秒鐘，真的想留下來。
+我|那為什麼不。
+白露|因為那一秒鐘過去之後，我就會開始恨你。
+她把紙摺好，還給我。
+白露|這三個字，你自己留著。
+白露|總有一天，你會遇到一個你真的想留的人。
+白露|到時候再用。
+
+她站起來，拿起書包。
+白露|再見，{name}。
+門關上。
+
+@go normal_b
+`,
+
+/* ---------- C ---------- */
+final_c: `
+我把筆放下。
+什麼都沒寫。
+我想，如果我寫了，就會變成一個承諾。
+而我沒有把握，自己能不能做到。
+
+隔天，我沒有去機場。
+我睡到中午，醒來的時候，飛機已經在太平洋上空。
+
+@go bad
+`,
+
+/* ---------- 真結局 ---------- */
+end_true: `
+她哭了。
+哭得很醜，鼻子紅紅的，一點都不像小說裡的女主角。
+但我覺得，那是我看過最好看的一頁。
+
+她伸手，在我的三個字下面，寫了三個字。
+「那你來。」
+
+@bg dawn
+@fx none
+@mood calm
+@scene 七月十五日|月台・清晨
+
+隔天早上，我還是去了車站。
+不是去送她。
+是去送我自己。
+
+月台上人很多。她拖著一個很大的行李箱，站在黃線後面。
+看見我的時候，她愣了一下。
+白露|你怎麼來了。
+我|我來確認一件事。
+白露|什麼事。
+我|確認我不是在說說而已。
+
+她笑了。
+這次是真的笑了，眼睛彎起來，連鼻子都皺了。
+白露|{name}。
+我|嗯。
+白露|你要快一點。
+我|我知道。
+白露|我會等。
+我|不用等。
+我|我說過，我會去。
+
+列車進站。
+風把她的頭髮吹起來。
+她上了車。
+隔著車窗，她把手貼在玻璃上。
+我也把手貼上去。
+車門關上。
+列車走了。
+
+@bg library
+@fx dust
+@mood warm
+@scene 一年後|溫哥華・圖書室
+
+一年後。
+我用了一年的時間：交換學生、打工、簽證、一封很長的申請信。
+溫哥華的圖書室在二樓。
+窗邊第三排，有一個空位。
+我坐在那裡，讀一本很厚的英文小說。
+讀到一半，有人把一杯熱紅茶放在我桌上。
+
+白露|這裡有人嗎？
+我|有。
+白露|誰？
+我|一個很慢的傢伙。他遲到了一年。
+
+她笑了，坐下來。
+白露|那這次，故事要怎麼寫？
+我|寫第二章。
+
+我把書翻到最後一頁。
+上面是她的字跡，寫著：
+「第二章　月台」
+
+@end true
+`,
+
+/* ---------- 一般結局（A 但好感不足） ---------- */
+end_normal_low: `
+白露|……
+白露|你不要隨便說這種話。
+我|我不是隨便——
+白露|你是。
+白露|你連自己要念什麼學校都還沒決定。
+白露|你說你會來，是因為你現在不想讓我走。
+白露|不是因為你真的會來。
+我|……
+我張了張嘴，發現自己反駁不了。
+因為她說對了。
+
+白露|{name}。
+白露|我很高興你寫了那三個字。
+白露|真的。
+白露|可是三個字不夠。
+
+她把書收進書包。
+白露|再見。
+她走了。
+我站在教室裡，看著窗外。
+那天的夕陽很紅，紅到有點假。
+
+@bg library
+@fx dust
+@mood calm
+@scene 九月|圖書室
+
+九月，開學。
+圖書室還是原來的樣子。
+窗邊第三排，沒有人坐。
+我把那本《月台》放在架上，編號 897。
+借書卡上，我寫了自己的名字。
+借閱日期：七月十四日。
+歸還日期：空白。
+因為我沒有還。
+我每天都會去翻它一次，看最後一頁那三個字。
+「我會去。」
+我看著那三個字，忽然覺得它們很輕。
+輕得像沒有寫過。
+
+@end normal
+`,
+
+/* ---------- 一般結局（B） ---------- */
+normal_b: `
+@bg library
+@fx dust
+@mood calm
+@scene 九月|圖書室
+
+九月，開學。
+圖書室還是原來的樣子。
+窗邊第三排，沒有人坐。
+我把那本《月台》放在架上，編號 897。
+借書卡上，我寫了自己的名字。
+借閱日期：七月十四日。
+歸還日期：沒有。
+
+十月的一天，我收到一個包裹。
+裡面是一本正式的《月台》。
+有封底、有版權頁、有作者簡介。
+作者簡介上寫著：白露，現居溫哥華。
+我翻到最後一頁。
+原本空白的地方，多了一行字。
+
+「這本書的結局，我寫在很遠的地方。」
+「如果你讀到了，就表示我到了。」
+
+下面還有一行小字。
+「謝謝你，沒有留我。」
+
+我把書放回架上。
+那天下午，我在借書卡上，補上了歸還日期。
+十月十七日。
+
+@end normal
+`,
+
+/* ---------- 壞結局 ---------- */
+bad: `
+@bg black
+@fx none
+@mood night
+@scene 很多年後|圖書室
+
+開學後，圖書室還是原來的樣子。
+窗邊第三排，沒有人坐。
+我把那本《月台》放在架上，編號 897。
+沒有人借。
+有時候我會去翻它。
+最後一頁還是空白。
+
+後來我畢業了，離開了這座城市。
+很多年後，我回去過一次。
+圖書室整修過，書架換了新的。
+那本《月台》還在。
+借書卡上，只有一個名字。
+是我的。
+我翻到最後一頁。
+還是空白。
+
+我忽然想起她說過的話。
+「只要故事沒結束，那個女孩就還沒有離開。」
+原來是這樣。
+她沒有離開。
+她只是，一直停在那一頁。
+
+@end bad
+`
+};
+
+/* 真結局條件：最後寫下「我會去」＋好感度足夠＋曾經問過她「想不想去」 */
+function routeTrue(){
+  return state.aff >= 11 && !!state.flags.ask;
+}
+
+/* ==========================================================
+   《月台》console edition
+   ========================================================== */
+'use strict';
+
+/* 錯誤顯示：真的出錯時至少看得到原因，不會整片黑 */
+window.addEventListener('error', function(ev){
+  try{
+    var box = document.getElementById('out');
+    if(!box) return;
+    var d = document.createElement('div');
+    d.style.color = '#e0897f';
+    d.style.padding = '6px 0';
+    d.textContent = '［錯誤］' + (ev.message || ev.error) + '　@line ' + (ev.lineno || '?');
+    box.appendChild(d);
+  }catch(e){}
+});
+
+const $  = s => document.querySelector(s);
+const pad2 = n => String(n).padStart(2, '0');
+
+const SAVE_PREFIX = 'yuetai.cmd.save.';
+const END_KEY     = 'yuetai.endings.v1';
+const CFG_KEY     = 'yuetai.cmd.config.v1';
+
+const state = { name: '悠斗', aff: 0, flags: {}, chapter: '序章' };
+const cfg   = { speed: 55, music: true, auto: false };
+
+const out    = $('#out');
+const screen = $('#screen');
+const input  = $('#cmd');
+const ps1    = $('#ps1');
+
+/* ==========================================================
+   0. 工具
+   ========================================================== */
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+function tpl(s){ return String(s).replace(/\{name\}/g, state.name); }
+const pad2s = n => String(n).padStart(2, '0');
+
+/* ==========================================================
+   1. 輸出
+   ========================================================== */
+let stick = true;
+screen.addEventListener('scroll', () => {
+  stick = screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 60;
+});
+function scrollDown(){ if(stick) screen.scrollTop = screen.scrollHeight; }
+
+const MAXLINES = 900;
+function trim(){
+  while(out.children.length > MAXLINES) out.removeChild(out.firstChild);
+}
+function addLine(cls, html){
+  const d = document.createElement('div');
+  d.className = 'ln ' + (cls || '');
+  d.innerHTML = html || '';
+  out.appendChild(d);
+  trim(); scrollDown();
+  return d;
+}
+function blank(){ addLine('', '&nbsp;'); }
+
+/* 打字機 */
+let ff = 0;                 // 0 關 / 1 Ctrl 快進 / 2 直接跳過
+let typingNode = null, typingText = '', typingDone = null;
+let typeTimer = null, autoTimer = null, ffTimer = null;
+
+function typeInto(node, text, done){
+  clearTimeout(typeTimer);
+  typingNode = node; typingText = text; typingDone = done;
+
+  if(ff > 0){ node.textContent = text; typingNode = null; done && done(); return; }
+
+  let i = 0;
+  const batch = cfg.speed >= 75 ? 2 : 1;
+  const step = () => {
+    i = Math.min(text.length, i + batch);
+    node.textContent = text.slice(0, i);
+    scrollDown();
+    if(i >= text.length){ typingNode = null; done && done(); return; }
+    let d = 1000 / Math.max(8, cfg.speed);
+    const ch = text[i - 1];
+    if('，、；：'.indexOf(ch) >= 0) d += 70;
+    if('。！？'.indexOf(ch) >= 0) d += 190;
+    typeTimer = setTimeout(step, d);
+  };
+  step();
+}
+
+function finishTyping(){
+  clearTimeout(typeTimer);
+  const n = typingNode, t = typingText, d = typingDone;
+  typingNode = null;
+  if(n) n.textContent = t;
+  scrollDown();
+  if(d) d();
+}
+
+/* ==========================================================
+   2. 劇本解析
+   ========================================================== */
+const PARSED = {};
+function parseScene(text){
+  const lines = text.split(/\r?\n/);
+  const ops = [];
+  for(let i = 0; i < lines.length; i++){
+    const line = lines[i].trim();
+    if(!line || line.startsWith('//')) continue;
+
+    if(line[0] === '@'){
+      const body = line.slice(1).trim();
+      const sp = body.indexOf(' ');
+      const cmd = sp < 0 ? body : body.slice(0, sp);
+      const arg = sp < 0 ? '' : body.slice(sp + 1).trim();
+
+      if(cmd === 'choice'){
+        const options = [];
+        while(i + 1 < lines.length){
+          const nx = lines[i + 1].trim();
+          if(nx[0] !== '-') break;
+          i++;
+          const parts = nx.slice(1).split('|').map(s => s.trim());
+          options.push({
+            text: parts[0] || '',
+            aff: parseInt(parts[1] || '0', 10) || 0,
+            flag: (parts[2] && parts[2] !== '-') ? parts[2] : null,
+            go: (parts[3] && parts[3] !== '-') ? parts[3] : null
+          });
+        }
+        ops.push({ c: 'choice', options });
+        continue;
+      }
+      ops.push({ c: cmd, arg });
+      continue;
+    }
+
+    const bar = line.indexOf('|');
+    if(bar > 0) ops.push({ c: 'say', who: line.slice(0, bar).trim(), text: line.slice(bar + 1).trim() });
+    else ops.push({ c: 'narr', text: line });
+  }
+  return ops;
+}
+function getOps(label){
+  if(!PARSED[label]){
+    if(!STORY[label]){ console.warn('missing scene', label); return []; }
+    PARSED[label] = parseScene(STORY[label]);
+  }
+  return PARSED[label];
+}
+
+/* ==========================================================
+   3. 執行
+   ========================================================== */
+let ops = [], ptr = 0, sceneName = '', lastLine = '', curStyle = 'normal';
+let awaiting = 'boot';        // boot / menu / name / choice / advance / end / off
+let choiceOpen = false, choiceOptions = [];
+
+function setMode(m){
+  awaiting = m;
+  if(m === 'off'){ ps1.textContent = ''; return; }
+  if(m === 'choice'){ ps1.textContent = '選擇> '; return; }
+  if(m === 'name'){ ps1.textContent = '名字> '; return; }
+  ps1.textContent = cwdLabel() + '> ';
+}
+function refreshPrompt(){
+  if(awaiting === 'choice' || awaiting === 'name' || awaiting === 'off') return;
+  ps1.textContent = cwdLabel() + '> ';
+}
+
+function printChapter(arg){
+  const parts = arg.split('|');
+  state.chapter = parts[1] || parts[0] || '';
+  const rule = '─'.repeat(46);
+  blank();
+  addLine('rule', rule);
+  addLine('chapter', '  ' + (parts[0] || '') + '　' + (parts[1] || ''));
+  addLine('rule', rule);
+  blank();
+}
+
+function printScene(arg){
+  const parts = arg.split('|');
+  addLine('scene', '[ ' + (parts[0] || '') + ' ｜ ' + (parts[1] || '') + ' ]');
+}
+
+function showLine(op){
+  const isSay = op.c === 'say';
+  const who = isSay ? esc(tpl(op.who)) : '';
+  const text = tpl(op.text);
+  lastLine = (isSay ? tpl(op.who) + '：' : '') + text;
+
+  let d;
+  if(isSay){
+    d = document.createElement('div');
+    d.className = 'ln say';
+    d.innerHTML = '<span class="who">' + who + '</span>';
+  } else {
+    d = document.createElement('div');
+    d.className = 'ln ' + (curStyle === 'novel' ? 'novel' : 'narr');
+    if(curStyle === 'novel') d.innerHTML = '│ ';
+  }
+  const tx = document.createElement('span');
+  d.appendChild(tx);
+  out.appendChild(d);
+  trim(); scrollDown();
+
+  setMode('advance', 'C:\\月台> ');
+  typeInto(tx, text, afterLine);
+}
+
+function afterLine(){
+  if(ff === 2) return;                       // turbo 迴圈自己推進
+  if(ff === 1){
+    clearTimeout(ffTimer);
+    ffTimer = setTimeout(() => { if(!choiceOpen && awaiting === 'advance') advance(); }, 8);
+    return;
+  }
+  if(cfg.auto){
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if(!choiceOpen && awaiting === 'advance' && !typingNode) advance();
+    }, 1100 + lastLine.length * 26);
+  }
+}
+
+function step(){
+  if(choiceOpen) return;
+  while(ptr < ops.length){
+    const op = ops[ptr];
+    switch(op.c){
+      case 'say':
+      case 'narr':
+        ptr++; showLine(op); return;
+
+      case 'ch':
+        ptr++; printChapter(op.arg); continue;
+
+      case 'scene':
+        ptr++; printScene(op.arg); continue;
+
+      case 'style':
+        ptr++; curStyle = op.arg === 'novel' ? 'novel' : 'normal'; continue;
+
+      case 'mood':
+        ptr++; Music.setMood(op.arg); continue;
+
+      case 'bg':
+      case 'fx':
+      case 'wait':
+      case 'shake':
+        ptr++; continue;
+
+      case 'aff':
+        ptr++; state.aff += parseInt(op.arg, 10) || 0; continue;
+
+      case 'flag':
+        ptr++; state.flags[op.arg] = true; continue;
+
+      case 'go':
+        ptr = 0; ops = getOps(op.arg); sceneName = op.arg; curStyle = 'normal';
+        continue;
+
+      case 'choice':
+        ptr++;
+        showChoices(op.options);
+        return;
+
+      case 'route':
+        loadScene(routeTrue() ? 'end_true' : 'end_normal_low', 0);
+        return;
+
+      case 'end':
+        showEnding(op.arg);
+        return;
+
+      default:
+        ptr++;
+        continue;
+    }
+  }
+  setMode('advance', 'C:\\月台> ');
+}
+
+function advance(){
+  if(choiceOpen || awaiting === 'end' || awaiting === 'off') return;
+  clearTimeout(autoTimer); clearTimeout(ffTimer);
+  if(typingNode){ finishTyping(); return; }
+  if(awaiting !== 'advance') return;
+  step();
+}
+
+/* 直接跳到下一個選擇（不逐字印） */
+function skipToDecision(){
+  if(choiceOpen || awaiting === 'end' || awaiting === 'off') return;
+  if(!sceneName){ addLine('err', '  還沒有開始遊戲。'); return; }
+  if(typingNode) finishTyping();
+  ff = 2;
+  addLine('hint', '  >> 快轉中，遇到選項會停下。');
+  let guard = 0;
+  while(!choiceOpen && awaiting !== 'end' && awaiting !== 'off' && guard++ < 4000){
+    if(ptr >= ops.length) break;
+    const before = ptr;
+    step();
+    if(ptr === before && !choiceOpen) break;
+  }
+  ff = 0;
+  scrollDown();
+  if(!choiceOpen && awaiting !== 'end') addLine('hint', '  >> 已抵達下一個段落。');
+}
+
+function loadScene(label, index){
+  if(!STORY[label]){ console.warn('no scene', label); return; }
+  sceneName = label;
+  ops = getOps(label);
+  ptr = index || 0;
+  curStyle = 'normal';
+  step();
+}
+
+/* ==========================================================
+   4. 選項
+   ========================================================== */
+function showChoices(options){
+  choiceOpen = true;
+  choiceOptions = options;
+  ff = 0;
+  blank();
+  options.forEach((o, i) => {
+    const d = addLine('choice-item', '<b>' + (i + 1) + '.</b>  ' + esc(tpl(o.text)));
+    d.style.cursor = 'pointer';
+    d.onclick = () => pickChoice(i);
+  });
+  addLine('hint', '  輸入 1-' + options.length + ' 後按 Enter。');
+  setMode('choice', '選擇> ');
+}
+
+function pickChoice(i){
+  if(!choiceOpen || !choiceOptions[i]) return;
+  const o = choiceOptions[i];
+  choiceOpen = false;
+  choiceOptions = [];
+  addLine('hint', '  > ' + (i + 1) + '. ' + tpl(o.text));
+  state.aff += o.aff || 0;
+  if(o.flag) state.flags[o.flag] = true;
+  setMode('advance', 'C:\\月台> ');
+  if(o.go) loadScene(o.go, 0);
+  else step();
+}
+
+/* ==========================================================
+   5. 結局
+   ========================================================== */
+let lastEndingId = 'normal';
+
+const ENDINGS = {
+  true: {
+    no: '01', type: 'TRUE END', name: '第二章',
+    desc: '「不是留下來，是我也會去。」\n兩個都怕結束的人，最後一起把書翻到了下一頁。'
+  },
+  normal: {
+    no: '02', type: 'NORMAL END', name: '未完待續',
+    desc: '有些話說出口，是為了讓自己聽見。\n她走了，書留下了，而最後一頁在很遠的地方慢慢寫完。'
+  },
+  bad: {
+    no: '03', type: 'BAD END', name: '空白的一頁',
+    desc: '她把最後一頁留給你，你把它留成了空白。\n很多年後，借書卡上只有一個名字。'
+  }
+};
+
+function unlockEnding(id){
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch(e){}
+  if(list.indexOf(id) < 0){
+    list.push(id);
+    try { localStorage.setItem(END_KEY, JSON.stringify(list)); } catch(e){}
+  }
+}
+
+function showEnding(id){
+  lastEndingId = id;
+  const e = ENDINGS[id] || ENDINGS.bad;
+  unlockEnding(id);
+  ff = 0; cfg.auto = false;
+  const rule = '═'.repeat(46);
+  blank();
+  addLine('rule', rule);
+  addLine('big', '  ENDING ' + e.no + ' ｜ ' + e.type);
+  addLine('chapter', '  ' + e.name);
+  blank();
+  e.desc.split('\n').forEach(t => addLine('narr', t));
+  addLine('rule', rule);
+  blank();
+  addLine('hint', '  1. 回到標題　　2. 重新開始　　3. 結局回廊　　0. 結束');
+  setMode('end', 'C:\\月台> ');
+}
+
+function printGallery(){
+  blank();
+  addLine('chapter', '  ── 結局回廊 ──');
+  const got = (() => { try { return JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch(e){ return []; } })();
+  ['true', 'normal', 'bad'].forEach(id => {
+    const e = ENDINGS[id];
+    const ok = got.indexOf(id) >= 0;
+    addLine(ok ? 'choice-item' : 'hint', '  ' + e.no + '　' + (ok ? e.name + '　（' + e.type + '）' : '？？？　（未抵達）'));
+  });
+  addLine('hint', '  已抵達 ' + got.length + ' / 3。');
+  blank();
+}
+
+/* ==========================================================
+   6. 存檔
+   ========================================================== */
+function snapshot(){
+  const lines = Array.prototype.slice.call(out.children, -260).map(d => ({ c: d.className, h: d.innerHTML }));
+  return {
+    v: 3,
+    name: state.name, aff: state.aff, flags: state.flags,
+    scene: sceneName, pos: Math.max(0, ptr - 1),
+    chapter: state.chapter, lines,
+    preview: lastLine.replace(/\s+/g, ' ').slice(0, 40),
+    time: Date.now()
+  };
+}
+function writeSlot(i, data){
+  try { localStorage.setItem(SAVE_PREFIX + i, JSON.stringify(data)); return true; } catch(e){ return false; }
+}
+function readSlot(i){
+  try { return JSON.parse(localStorage.getItem(SAVE_PREFIX + i) || 'null'); } catch(e){ return null; }
+}
+function fmtTime(t){
+  const d = new Date(t);
+  return d.getFullYear() + '/' + pad2s(d.getMonth() + 1) + '/' + pad2s(d.getDate()) + ' ' + pad2s(d.getHours()) + ':' + pad2s(d.getMinutes());
+}
+
+function saveSlot(i){
+  if(!sceneName){ addLine('err', '  還沒有開始遊戲。'); return; }
+  const ok = writeSlot(i, snapshot());
+  addLine(ok ? 'ok' : 'err', '  ' + (ok ? '已存檔至 SLOT ' + i : '存檔失敗'));
+}
+function loadSlot(i){
+  const d = readSlot(i);
+  if(!d){ addLine('err', '  SLOT ' + i + ' 是空的。'); return; }
+  restore(d);
+}
+function restore(d){
+  out.innerHTML = '';
+  (d.lines || []).forEach(l => {
+    const el = document.createElement('div');
+    el.className = l.c || 'ln';
+    el.innerHTML = l.h || '';
+    out.appendChild(el);
+  });
+  state.name = d.name || '悠斗';
+  state.aff = d.aff || 0;
+  state.flags = d.flags || {};
+  state.chapter = d.chapter || '';
+  choiceOpen = false; choiceOptions = [];
+  ff = 0;
+  stick = true;
+  addLine('hint', '  >> 已讀取存檔（' + fmtTime(d.time) + '）');
+  scrollDown();
+  loadScene(d.scene, (d.pos || 0) + 1);
+}
+
+/* ==========================================================
+   6.5 假的檔案系統（彩蛋）
+   ========================================================== */
+const PLAY_KEY = 'yuetai.cmd.plays';
+const FS_KEY   = 'yuetai.cmd.overlay';
+
+let plays = 0;
+try { plays = parseInt(localStorage.getItem(PLAY_KEY) || '0', 10) || 0; } catch(e){}
+let cwd = 'C:\\月台';
+
+const DEL_KEY = 'yuetai.cmd.deleted';
+const REBOOT_KEY = 'yuetai.cmd.reboots';
+const BSOD_KEY = 'yuetai.cmd.bsods';
+let reboots = 0;
+try { reboots = parseInt(localStorage.getItem(REBOOT_KEY) || '0', 10) || 0; } catch(e){}
+let bsods = 0;
+try { bsods = parseInt(localStorage.getItem(BSOD_KEY) || '0', 10) || 0; } catch(e){}
+const PROTECTED = {
+  'C:\\月台\\月台.exe': 1,
+  'C:\\WINDOWS\\system32\\cmd.exe': 1,
+  'C:\\WINDOWS\\system32\\kernel32.dll': 1,
+  'C:\\WINDOWS\\system32\\月台.dll': 1,
+  'C:\\boot.ini': 1,
+  'C:\\WINDOWS\\win.ini': 1
+};
+function deletedList(){
+  try { return JSON.parse(localStorage.getItem(DEL_KEY) || '[]') || []; } catch(e){ return []; }
+}
+function isDeleted(p){ return deletedList().indexOf(p) >= 0; }
+function markDeleted(p, on){
+  const l = deletedList();
+  const i = l.indexOf(p);
+  if(on && i < 0) l.push(p);
+  if(!on && i >= 0) l.splice(i, 1);
+  try { localStorage.setItem(DEL_KEY, JSON.stringify(l)); } catch(e){}
+}
+function cwdLabel(){ return cwd === 'C:' ? 'C:\\' : cwd; }
+
+const DIRS = [
+  'C:',
+  'C:\\月台',
+  'C:\\月台\\draft',
+  'C:\\月台\\結局',
+  'C:\\WINDOWS',
+  'C:\\WINDOWS\\system32',
+  'C:\\Documents and Settings',
+  'C:\\Documents and Settings\\Administrator',
+  'C:\\Documents and Settings\\Administrator\\桌面',
+  'C:\\Documents and Settings\\Administrator\\My Documents'
+];
+
+const FILES = {
+  'C:\\AUTOEXEC.BAT':  { size: 0,     date: '2013/04/08  下午 04:20' },
+  'C:\\boot.ini':      { size: 211,   date: '2013/04/08  下午 04:20' },
+  'C:\\月台\\月台.exe': { size: 63274, date: '2013/04/08  下午 04:20' },
+  'C:\\月台\\DDLC.exe': { size: 2048000, date: '2017/09/22  下午 06:00' },
+  'C:\\月台\\README.txt': { size: 512, date: '2013/04/08  下午 04:20' },
+  'C:\\月台\\draft\\第一章.txt': { size: 2048, date: '2013/04/08  下午 04:21' },
+  'C:\\月台\\第二頁.txt': { size: 0,   date: '2013/04/08  下午 04:21' },
+  'C:\\月台\\.你':      { size: 96,    date: '2013/04/08  下午 04:21' },
+  'C:\\WINDOWS\\notepad.exe': { size: 69120, date: '2013/03/02  上午 09:10' },
+  'C:\\WINDOWS\\win.ini': { size: 1024, date: '2013/03/02  上午 09:10' },
+  'C:\\WINDOWS\\system32\\cmd.exe': { size: 289792, date: '2013/03/02  上午 09:10' },
+  'C:\\WINDOWS\\system32\\kernel32.dll': { size: 989696, date: '2013/03/02  上午 09:10' },
+  'C:\\WINDOWS\\system32\\月台.dll': { size: 4096, date: '2013/04/08  下午 04:20' },
+  'C:\\Documents and Settings\\Administrator\\桌面\\月台.lnk': { size: 1280, date: '2013/04/08  下午 04:20' },
+  'C:\\Documents and Settings\\Administrator\\My Documents\\月台.txt': { size: 768, date: '2013/04/08  下午 04:20' }
+};
+
+const HIDDEN = { 'C:\\月台\\.你': 1, 'C:\\月台\\.她還在': 1, 'C:\\WINDOWS\\system32\\月台.dll': 1 };
+
+const TEXT = {
+  'C:\\月台\\README.txt': `月台  v1.0
+================================
+
+操作：
+  Enter        繼續
+  Ctrl         快進
+  skip         直接跳到下一個選擇
+  dir          看這個資料夾
+  type <檔名>  讀檔案
+  help         所有指令
+
+本程式免安裝，刪除後不會留下任何東西。
+（除了你讀過的部分。）`,
+
+  'C:\\月台\\draft\\第一章.txt': `列車進站的時候，她還是沒有上車。
+她站在黃線後面，手裡握著一張空白的車票。
+月台上的風很大，廣播說了兩次「請勿靠近月台邊緣」。
+
+她想起圖書室下午四點二十分的陽光。
+想起那個人把書一本一本放回架上的樣子。
+想起有人問過她：「那妳想去嗎？」
+
+列車走了。
+她還在原地。
+
+——第一章 完`,
+
+  'C:\\Documents and Settings\\Administrator\\My Documents\\月台.txt': `給撿到這個檔案的人：
+
+如果你正在讀這個，表示你已經開始了。
+不用擔心，故事很短，一個下午就能讀完。
+
+只是有一件事——
+每一次，她都會站在同一個月台上。
+第一次是四月，第二次也是四月。
+
+（建立日期：2013/04/08  下午 04:20）`,
+
+  'C:\\WINDOWS\\win.ini': `[windows]
+load=
+run=
+NullPort=None
+
+[月台]
+delay=1200
+reader=unknown`,
+
+  'C:\\boot.ini': `[boot loader]
+timeout=1
+default=multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS
+[operating systems]
+multi(0)disk(0)rdisk(0)partition(1)\\WINDOWS="Microsoft Windows XP Professional" /fastdetect`
+};
+
+function pad2n(n){ return n < 10 ? '0' + n : '' + n; }
+function lpad(s, n){
+  s = String(s);
+  while(s.length < n) s = ' ' + s;
+  return s;
+}
+function parentOf(p){
+  const i = p.lastIndexOf('\\');
+  return i <= 2 ? 'C:' : p.slice(0, i);
+}
+function normPath(p){
+  p = String(p).replace(/\//g, '\\').trim();
+  if(!p) return cwd;
+  let full;
+  if(/^[a-zA-Z]:/.test(p)) full = p;
+  else if(p.charAt(0) === '\\') full = 'C:' + p;
+  else full = cwd + '\\' + p;
+  const segs = full.split('\\');
+  const parts = [];
+  for(let i = 0; i < segs.length; i++){
+    const s = segs[i];
+    if(i === 0){ parts.push(s); continue; }
+    if(!s || s === '.') continue;
+    if(s === '..'){ if(parts.length > 1) parts.pop(); continue; }
+    parts.push(s);
+  }
+  return parts.join('\\');
+}
+function nowStamp(){
+  const d = new Date();
+  let h = d.getHours();
+  const am = h < 12 ? '上午' : '下午';
+  h = h % 12; if(h === 0) h = 12;
+  return d.getFullYear() + '/' + pad2n(d.getMonth() + 1) + '/' + pad2n(d.getDate()) + '  ' + am + ' ' + pad2n(h) + ':' + pad2n(d.getMinutes());
+}
+function endingsList(){
+  try { return JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch(e){ return []; }
+}
+function overlay(){
+  try { return JSON.parse(localStorage.getItem(FS_KEY) || '{}') || {}; } catch(e){ return {}; }
+}
+function saveOverlay(o){
+  try { localStorage.setItem(FS_KEY, JSON.stringify(o)); } catch(e){}
+}
+function dynFiles(){
+  const o = {};
+  for(let i = 1; i <= 3; i++){
+    if(readSlot(i)) o['C:\\月台\\save' + i + '.sav'] = { size: 2048, date: nowStamp() };
+  }
+  const got = endingsList();
+  const names = { true: '01_第二章.txt', normal: '02_未完待續.txt', bad: '03_空白的一頁.txt' };
+  ['true', 'normal', 'bad'].forEach(id => {
+    if(got.indexOf(id) >= 0) o['C:\\月台\\結局\\' + names[id]] = { size: 1024, date: nowStamp() };
+  });
+  if(got.indexOf('true') >= 0) o['C:\\月台\\第二頁.txt'] = { size: 268, date: nowStamp() };
+  if(isDeleted('C:\\月台\\DDLC.exe')) o['C:\\月台\\.她還在'] = { size: 64, date: nowStamp() };
+  if(reboots > 0) o['C:\\月台\\重設紀錄.txt'] = { size: 128, date: nowStamp() };
+  if(bsods > 0) o['C:\\月台\\當機紀錄.txt'] = { size: 96, date: nowStamp() };
+  const ov = overlay();
+  Object.keys(ov).forEach(k => { o[k] = { size: String(ov[k]).length, date: nowStamp(), user: true }; });
+  return o;
+}
+function allFiles(){
+  const o = Object.assign({}, FILES, dynFiles());
+  const del = deletedList();
+  for(let i = 0; i < del.length; i++) delete o[del[i]];
+  return o;
+}
+function isDir(p){ return p === 'C:' || DIRS.indexOf(p) >= 0; }
+function isFile(p){ return !!allFiles()[p]; }
+
+function readText(p){
+  const ov = overlay();
+  if(typeof ov[p] === 'string') return ov[p];
+  if(p === 'C:\\月台\\第二頁.txt') return endingsList().indexOf('true') >= 0 ? '第二章　月台\n\n（這一頁是你寫的。）' : '';
+  if(p === 'C:\\月台\\.你') return '第 ' + Math.max(plays, 1) + ' 次。\n\n你已經讓她在月台上站了 ' + Math.max(plays, 1) + ' 次。\n每一次她都穿著同一件制服，拿著同一疊稿紙。\n\n這個檔案不是你建立的。';
+  if(p === 'C:\\月台\\.她還在') return '你刪掉的東西不會真的消失。\n\n只是我找不到它了。\n\n（建立者：未知）';
+  if(p === 'C:\\月台\\重設紀錄.txt') return '重設次數：' + reboots + '\n\n這台電腦被重設了 ' + reboots + ' 次。\n故事沒有被重設。\n\n（建立時間：' + nowStamp() + '）';
+  if(p === 'C:\\月台\\當機紀錄.txt') return '藍屏次數：' + bsods + '\n\n藍屏也不能阻止。\n\n（建立時間：' + nowStamp() + '）';
+  if(p.indexOf('C:\\月台\\結局\\') === 0){
+    const name = p.split('\\').pop();
+    const map = { '01_第二章.txt': 'true', '02_未完待續.txt': 'normal', '03_空白的一頁.txt': 'bad' };
+    const id = map[name];
+    if(id && ENDINGS[id]) return ENDINGS[id].name + '\n\n' + ENDINGS[id].desc;
+  }
+  return TEXT[p] !== undefined ? TEXT[p] : null;
+}
+
+/* ---- 指令實作 ---- */
+function wildMatch(name, pat){
+  const re = new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$', 'i');
+  return re.test(name);
+}
+
+function cmdDir(arg){
+  const all = allFiles();
+  const showAll = /\/a/i.test(arg || '');
+  const raw = (arg || '').replace(/\/[a-z]/ig, '').trim();
+  const pat = raw && raw.indexOf('*') >= 0 ? raw : null;
+  const dirs = DIRS.filter(d => parentOf(d) === cwd);
+  const files = Object.keys(all).filter(f => parentOf(f) === cwd);
+  blank();
+  addLine('', ' 磁碟區 C 中的磁碟沒有標籤。');
+  addLine('', ' 磁碟區序號: 7C4A-08E1');
+  blank();
+  addLine('', ' ' + cwdLabel() + ' 的目錄');
+  blank();
+  addLine('', '2013/04/08  下午 04:20    &lt;DIR&gt;          .');
+  addLine('', '2013/04/08  下午 04:20    &lt;DIR&gt;          ..');
+  dirs.sort().forEach(d => {
+    const name = d.slice(d.lastIndexOf('\\') + 1);
+    if(name.charAt(0) === '.') return;
+    addLine('', '2013/04/08  下午 04:20    &lt;DIR&gt;          ' + name);
+  });
+  let total = 0, count = 0;
+  files.sort().forEach(f => {
+    const name = f.slice(f.lastIndexOf('\\') + 1);
+    if(!showAll && (name.charAt(0) === '.' || HIDDEN[f])) return;
+    if(pat && !wildMatch(name, pat)) return;
+    const info = all[f];
+    total += info.size || 0; count++;
+    addLine('', (info.date || '2013/04/08  下午 04:20') + '    ' + lpad((info.size || 0).toLocaleString('en-US'), 11) + ' ' + name);
+  });
+  blank();
+  addLine('', '        ' + count + ' 個檔案 ' + lpad(total.toLocaleString('en-US'), 13) + ' 位元組');
+  addLine('', '        ' + dirs.length + ' 個目錄   7,201,332,864 位元組可用');
+  blank();
+}
+
+function cmdCd(arg){
+  if(!arg){
+    addLine('', ' ' + cwd);
+    return;
+  }
+  const p = canonical(normPath(arg));
+  if(isDir(p)){ cwd = p; refreshPrompt(); return; }
+  addLine('err', '  系統找不到指定的路徑。');
+}
+
+function canonical(p){
+  if(isDir(p) || isFile(p)) return p;
+  const low = p.toLowerCase();
+  const all = DIRS.concat(Object.keys(allFiles()));
+  for(let i = 0; i < all.length; i++){
+    if(all[i].toLowerCase() === low) return all[i];
+  }
+  return p;
+}
+
+function cmdType(arg){
+  if(!arg){ addLine('err', '  必須指定檔案名稱。'); return; }
+  const p = canonical(normPath(arg));
+  if(isDir(p)){ addLine('err', '  存取被拒。'); return; }
+  if(!isFile(p)){ addLine('err', '  系統找不到指定的檔案。'); return; }
+  const txt = readText(p);
+  if(txt === null){
+    addLine('hint', '  （二進位檔案，無法以文字模式顯示。）');
+    if(/月台\.dll$/.test(p)){
+      blank();
+      addLine('', '  ……但是在結尾的地方，有一行沒有被編譯進去的字：');
+      addLine('', '  「列車進站的時候，她還是沒有上車。」');
+      blank();
+    }
+    return;
+  }
+  if(txt === ''){ addLine('hint', '  （檔案是空的。）'); return; }
+  blank();
+  txt.replace(/\r/g, '').split('\n').forEach(l => addLine('', l ? esc(l) : '&nbsp;'));
+  blank();
+}
+
+function cmdTree(){
+  blank();
+  addLine('', cwdLabel());
+  const rec = (dir, prefix) => {
+    const ds = DIRS.filter(d => parentOf(d) === dir).sort();
+    const fs = Object.keys(allFiles()).filter(f => parentOf(f) === dir).sort();
+    const items = ds.map(d => ({ name: d.slice(d.lastIndexOf('\\') + 1), dir: true }))
+      .concat(fs.map(f => ({ name: f.slice(f.lastIndexOf('\\') + 1), dir: false })));
+    items.forEach((it, i) => {
+      const last = i === items.length - 1;
+      addLine('', prefix + (last ? '└── ' : '├── ') + it.name);
+      if(it.dir) rec(dir + '\\' + it.name, prefix + (last ? '    ' : '│   '));
+    });
+  };
+  rec(cwd, '');
+  blank();
+}
+
+function cmdEcho(arg){
+  const m = arg.match(/^(.*?)\s*>\s*(.+)$/);
+  if(m){
+    const p = normPath(m[2].trim());
+    const o = overlay();
+    o[p] = m[1];
+    saveOverlay(o);
+    addLine('ok', '  已寫入 ' + p);
+    return;
+  }
+  addLine('', esc(arg));
+}
+
+function cmdDel(arg){
+  if(!arg){ addLine('err', '  必須指定檔案名稱。'); return; }
+  const p = canonical(normPath(arg));
+
+  const o = overlay();
+  if(typeof o[p] === 'string'){
+    delete o[p]; saveOverlay(o);
+    addLine('ok', '  已刪除 ' + p);
+    return;
+  }
+
+  const sm = p.match(/(?:^|\\)save([123])\.sav$/i);
+  if(sm && readSlot(+sm[1])){
+    try { localStorage.removeItem(SAVE_PREFIX + sm[1]); } catch(e){}
+    addLine('ok', '  已刪除 ' + p);
+    addLine('hint', '  （存檔也一起刪掉了。）');
+    return;
+  }
+
+  if(PROTECTED[p]){
+    addLine('err', '  存取被拒。此檔案正在使用中。');
+    if(/月台\.exe$/.test(p)) addLine('hint', '  （有人在裡面。）');
+    if(/月台\.dll$/.test(p)) addLine('hint', '  （這不是 DLL。這是一段記憶。）');
+    if(/cmd\.exe$/i.test(p)) addLine('hint', '  （你正在用這個視窗。）');
+    return;
+  }
+
+  if(isFile(p)){
+    markDeleted(p, true);
+    addLine('ok', '  已刪除 ' + p);
+    if(/DDLC\.exe$/i.test(p)) afterDDLC();
+    return;
+  }
+
+  addLine('err', '  系統找不到指定的檔案。');
+}
+
+function afterDDLC(){
+  const sc = document.querySelector('#screen');
+  sc.classList.add('glitch');
+  setTimeout(() => sc.classList.remove('glitch'), 1900);
+  setWindowTitle('對不起');
+  setTimeout(() => {
+    blank();
+    addLine('err', '  ?????? ????? ???????');
+    addLine('err', '  你為什麼要刪掉她？');
+    blank();
+    addLine('hint', '  （……只是雜訊。應該是。）');
+    addLine('hint', '  （C:\\月台\\ 裡多了一個被隱藏的檔案。）');
+    scrollDown();
+  }, 950);
+}
+
+function cmdRestore(arg){
+  const del = deletedList();
+  if(!arg){
+    if(!del.length){ addLine('hint', '  沒有被刪除的檔案。'); return; }
+    blank();
+    addLine('hint', '  已刪除的檔案：');
+    del.forEach(p => addLine('hint', '    ' + p));
+    blank();
+    addLine('hint', '  用 restore &lt;檔名&gt; 還原。');
+    return;
+  }
+  const p = canonical(normPath(arg));
+  if(del.indexOf(p) >= 0){
+    markDeleted(p, false);
+    addLine('ok', '  已還原 ' + p);
+    if(/DDLC\.exe$/i.test(p)){
+      setWindowTitle('');
+      addLine('hint', '  （她回來了。這次不要再刪了。）');
+    }
+    return;
+  }
+  addLine('err', '  這個檔案沒有被刪除。');
+}
+
+function cmdColor(arg){
+  const sc = document.querySelector('#screen');
+  sc.classList.remove('c-green', 'c-red', 'c-amber', 'c-blue');
+  const k = (arg || '').toLowerCase();
+  if(!k){
+    addLine('hint', '  用法：color 0a(綠) 0c(紅) 0e(黃) 09(藍) 07(預設)');
+    return;
+  }
+  if(k === '07' || k === '0f'){ addLine('hint', '  已恢復預設顏色。'); return; }
+  const map = { '0a': 'c-green', '0c': 'c-red', '0e': 'c-amber', '09': 'c-blue', '0b': 'c-blue' };
+  if(map[k]){ sc.classList.add(map[k]); addLine('hint', '  顏色已變更。'); }
+  else addLine('err', '  無效的顏色代碼。');
+}
+
+function cmdSet(){
+  blank();
+  const env = [
+    ['ALLUSERSPROFILE', 'C:\\Documents and Settings\\All Users'],
+    ['COMPUTERNAME', '月台-PC'],
+    ['OS', 'Windows_NT'],
+    ['PROCESSOR_ARCHITECTURE', 'x86'],
+    ['TEMP', 'C:\\DOCUME~1\\ADMINI~1\\LOCALS~1\\Temp'],
+    ['USERNAME', 'reader'],
+    ['USERPROFILE', 'C:\\Documents and Settings\\Administrator'],
+    ['月台', '1']
+  ];
+  env.forEach(e => addLine('', e[0] + '=' + e[1]));
+  blank();
+  addLine('hint', '  （USERNAME 不是你的名字。）');
+}
+
+function setWindowTitle(t){
+  const el = document.querySelector('#bar .ttl');
+  el.textContent = t ? (t + ' — 命令提示字元') : '命令提示字元 — 月台';
+}
+
+function cmdAttrib(){
+  const all = allFiles();
+  const files = Object.keys(all).filter(f => parentOf(f) === cwd).sort();
+  blank();
+  files.forEach(f => {
+    const name = f.slice(f.lastIndexOf('\\') + 1);
+    const h = HIDDEN[f] || name.charAt(0) === '.' ? 'H' : ' ';
+    addLine('', 'A    ' + h + '   ' + f);
+  });
+  blank();
+}
+
+function cmdWhoami(){
+  addLine('', ' 月台-PC\\' + (state.name || '悠斗'));
+}
+
+function cmdVer(){
+  addLine('', ' 月台 [版本 4.8.1]');
+  addLine('hint', ' （內建於 Windows XP 的一個下午。）');
+}
+
+function cmdDate(){
+  const d = new Date();
+  const wd = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+  addLine('', ' 目前日期: ' + d.getFullYear() + '/' + pad2n(d.getMonth() + 1) + '/' + pad2n(d.getDate()) + ' 星期' + wd);
+}
+
+function cmdTime(){
+  const d = new Date();
+  addLine('', ' 目前時間: ' + pad2n(d.getHours()) + ':' + pad2n(d.getMinutes()) + ':' + pad2n(d.getSeconds()));
+}
+
+function cmdSysinfo(){
+  const mem = Math.max(plays, 1) * 128;
+  blank();
+  addLine('', ' 主機名稱:        月台-PC');
+  addLine('', ' OS 名稱:         Microsoft Windows XP Professional');
+  addLine('', ' OS 版本:         5.1.2600 Service Pack 3 Build 2600');
+  addLine('', ' 系統製造商:      白露');
+  addLine('', ' 系統型號:        月台');
+  addLine('', ' 註冊給:          ' + (state.name || '悠斗'));
+  addLine('', ' 安裝日期:        ' + (reboots > 0 ? nowStamp() : '2013/04/08, 下午 04:20:00'));
+  addLine('', ' 重設次數:        ' + reboots);
+  addLine('', ' 處理器:          1 個處理器');
+  addLine('', ' 實體記憶體總計:  ' + mem + ' MB');
+  blank();
+  addLine('hint', ' （記憶體會隨著啟動次數增加。）');
+}
+
+function cmdTasklist(){
+  const mem = Math.max(plays, 1) * 512;
+  blank();
+  addLine('', ' 映像名稱                PID 工作階段       記憶體使用量');
+  addLine('', ' ======================= === ================ ============');
+  addLine('', ' System Idle Process       0 Console                 28 K');
+  addLine('', ' csrss.exe               612 Console              3,608 K');
+  addLine('', ' cmd.exe                1984 Console              3,214 K');
+  addLine('', ' explorer.exe           1780 Console             14,208 K');
+  addLine('', ' 月台.exe                2048 Console             18,004 K');
+  addLine('', ' reader.exe             4096 Console   ' + lpad(mem.toLocaleString('en-US'), 12) + ' K');
+  blank();
+  addLine('hint', ' （reader.exe 已經執行了 ' + Math.max(plays, 1) + ' 次。）');
+}
+
+function cmdTaskkill(arg){
+  const a = (arg || '').trim().toLowerCase();
+  if(!a){
+    addLine('hint', '  用法: taskkill /f /im <處理程序>');
+    return;
+  }
+  const m = a.match(/\/im\s+([^\s]+)/);
+  if(!m){
+    addLine('err', '  錯誤: 無效的參數或選項。');
+    addLine('hint', '  用法: taskkill /f /im <處理程序>');
+    return;
+  }
+  const name = m[1];
+
+  if(name === 'csrss.exe' || name === 'csrss'){
+    crashBSOD();
+    return;
+  }
+  if(name === 'reader.exe'){
+    addLine('err', '  錯誤: 存取被拒。');
+    addLine('hint', '  （你不能終止自己。）');
+    return;
+  }
+  if(name === '月台.exe' || name === 'cmd.exe' || name === 'explorer.exe' || name === 'system'){
+    addLine('err', '  錯誤: 存取被拒。');
+    if(name === '月台.exe') addLine('hint', '  （有人在裡面。）');
+    return;
+  }
+  addLine('err', '  錯誤: 找不到處理程序「' + esc(name) + '」。');
+}
+
+/* ---- 藍屏 ---- */
+const BSOD_TEXT = `已經發現問題，Windows 已關閉以防止電腦受損。
+
+CRITICAL_PROCESS_DIED
+
+如果這是您第一次看到這個「停止」錯誤畫面，請重新啟動電腦。
+如果這個畫面再次出現，請依照下列步驟進行：
+
+請確認任何新安裝的硬體或軟體已正確安裝。
+如果是全新的安裝，請向硬體或軟體製造商索取可能需要的 Windows 更新。
+
+如果問題持續發生，請停用或移除新安裝的硬體或軟體。
+停用 BIOS 記憶體選項，例如快取或陰影。
+
+技術資訊:
+
+*** STOP: 0x000000F4 (0x00000003, 0x8A3B2C40, 0x8A3B2D64, 0x805FB4F0)
+
+***  月台.sys - Address 8A3B2C40 base at 8A3B2000, DateStamp 5150a4f1`;
+
+let bsodActive = false, bsodTimers = [], bsodPrevMode = 'advance';
+
+function crashBSOD(){
+  if(bsodActive) return;
+  bsodActive = true;
+  bsodPrevMode = awaiting;
+  bsods += 1;
+  try { localStorage.setItem(BSOD_KEY, bsods); } catch(e){}
+  ff = 0; cfg.auto = false;
+  const box = document.querySelector('#bsod');
+  box.hidden = false;
+  document.querySelector('.bs-text').textContent = BSOD_TEXT;
+  const line = document.querySelector('.bs-line');
+  line.textContent = '';
+  line.classList.remove('on');
+  input.blur();
+
+  bsodTimers.push(setTimeout(() => {
+    line.textContent = '藍屏也不能阻止';
+    line.classList.add('on');
+  }, 2500));
+  bsodTimers.push(setTimeout(endBSOD, 5300));
+}
+
+function endBSOD(){
+  if(!bsodActive) return;
+  bsodActive = false;
+  bsodTimers.forEach(clearTimeout);
+  bsodTimers = [];
+  document.querySelector('#bsod').hidden = true;
+  document.querySelector('.bs-line').classList.remove('on');
+
+  addLine('hint', '  （系統已重新啟動。）');
+  addLine('hint', '  （藍屏也不能阻止。）');
+  blank();
+  addLine('hint', '  · 藍屏次數：' + bsods);
+  addLine('hint', '  輸入 tasklist 看看還剩什麼。');
+  blank();
+  scrollDown();
+  if(bsodPrevMode === 'menu' || bsodPrevMode === 'end' || bsodPrevMode === 'name'){
+    setMode(bsodPrevMode);
+  } else {
+    setMode(choiceOpen ? 'choice' : 'advance');
+  }
+  input.focus();
+}
+
+function cmdNetstat(){
+  blank();
+  addLine('', ' 作用中連線');
+  blank();
+  addLine('', '   通訊協定  本機位址             外部位址            狀態');
+  addLine('', '   TCP       127.0.0.1:4444       0.0.0.0:0           LISTENING');
+  addLine('', '   TCP       127.0.0.1:4445       127.0.0.1:4096      ESTABLISHED');
+  addLine('', '   TCP       127.0.0.1:445        0.0.0.0:0           LISTENING');
+  blank();
+  addLine('hint', ' （有一個連線沒有對應的程式。）');
+}
+
+function cmdPing(arg){
+  const host = arg || '月台';
+  blank();
+  if(/白露/.test(host)){
+    addLine('', ' Ping ' + host + ' [無法解析] 具有 32 位元組的資料:');
+    addLine('', ' 要求逾時。');
+    addLine('', ' 要求逾時。');
+    addLine('', ' 要求逾時。');
+    addLine('', ' 回覆自 ' + host + ': 位元組=32 時間&lt;1ms TTL=64');
+    blank();
+    addLine('', ' ' + host + ' 的 Ping 統計資料:');
+    addLine('', '     封包: 已傳送 = 4，已收到 = 1，已遺失 = 3 (75% 遺失)，');
+    blank();
+    addLine('hint', ' （她只來得及回一次。）');
+    return;
+  }
+  addLine('', ' Ping ' + host + ' [192.168.0.13] 具有 32 位元組的資料:');
+  for(let i = 0; i < 4; i++) addLine('', ' 回覆自 192.168.0.13: 位元組=32 時間&lt;1ms TTL=128');
+  blank();
+  addLine('', ' ' + host + ' 的 Ping 統計資料:');
+  addLine('', '     封包: 已傳送 = 4，已收到 = 4，已遺失 = 0 (0% 遺失)，');
+  blank();
+}
+
+function cmdTitle(arg){
+  if(!arg){ toTitle(); return; }
+  setWindowTitle(arg);
+  addLine('hint', '  （視窗標題被改成「' + esc(arg) + '」。）');
+}
+
+/* ==========================================================
+   7. 指令
+   ========================================================== */
+const cmdHistory = [];
+let histIdx = -1;
+
+function echo(v){
+  addLine('', '<span style="color:#c8c8c8">' + esc(cwdLabel()) + '&gt;</span>' + esc(v));
+}
+
+function doCommand(v){
+  const parts = v.split(/\s+/);
+  const c = (parts[0] || '').toLowerCase();
+  const a = parts[1] || '';
+  const rest = v.slice(parts[0].length).trim();
+
+  switch(c){
+    case 'help': case '?': case '/?':
+      printHelp(); return;
+
+    case 'dir': case 'ls':
+      cmdDir(rest); return;
+
+    case 'cd': case 'chdir':
+      cmdCd(rest); return;
+
+    case 'type':
+      cmdType(rest); return;
+
+    case 'tree':
+      cmdTree(); return;
+
+    case 'echo':
+      cmdEcho(rest); return;
+
+    case 'del': case 'erase':
+      cmdDel(rest); return;
+
+    case 'attrib':
+      cmdAttrib(); return;
+
+    case 'whoami':
+      cmdWhoami(); return;
+
+    case 'ver':
+      cmdVer(); return;
+
+    case 'date':
+      cmdDate(); return;
+
+    case 'time':
+      cmdTime(); return;
+
+    case 'systeminfo': case 'system': case 'sysinfo':
+      cmdSysinfo(); return;
+
+    case 'tasklist':
+      cmdTasklist(); return;
+
+    case 'taskkill':
+      cmdTaskkill(rest); return;
+
+    case 'netstat':
+      cmdNetstat(); return;
+
+    case 'ping':
+      cmdPing(rest); return;
+
+    case 'restore': case 'undelete':
+      cmdRestore(rest); return;
+
+    case 'color':
+      cmdColor(rest); return;
+
+    case 'set':
+      cmdSet(); return;
+
+    case 'vol':
+      addLine('', ' 磁碟區 C 中的磁碟沒有標籤。');
+      addLine('', ' 磁碟區序號: 7C4A-08E1');
+      return;
+
+    case 'format':
+      addLine('err', '  存取被拒。這個磁碟正在使用中。');
+      addLine('hint', '  （故事也在上面。）');
+      return;
+
+    case 'shutdown':
+      addLine('err', '  系統關機已被封鎖。');
+      addLine('hint', '  （她還沒有上車。）');
+      return;
+
+    case 'notepad':
+      addLine('err', '  找不到 NOTEPAD.EXE。');
+      addLine('hint', '  （有人把它移除了。）');
+      return;
+
+    case 'skip': case 'ff':
+      skipToDecision(); return;
+
+    case 'auto':
+      cfg.auto = !cfg.auto;
+      addLine('hint', '  自動播放：' + (cfg.auto ? '開啟' : '關閉'));
+      return;
+
+    case 'stop':
+      ff = 0; cfg.auto = false;
+      addLine('hint', '  已停止自動與快進。');
+      return;
+
+    case 'speed': {
+      const n = parseInt(a, 10);
+      if(n >= 1 && n <= 3){
+        cfg.speed = [28, 55, 90][n - 1];
+        addLine('hint', '  文字速度：' + ['慢', '中', '快'][n - 1]);
+      } else addLine('err', '  用法：speed 1|2|3');
+      return;
+    }
+
+    case 'music': {
+      if(a === 'on' || a === 'off' || a === '1' || a === '0'){
+        cfg.music = (a === 'on' || a === '1');
+        if(cfg.music) Music.start('calm'); else Music.stop();
+        addLine('hint', '  環境音樂：' + (cfg.music ? '開啟' : '關閉'));
+      } else addLine('err', '  用法：music on|off');
+      return;
+    }
+
+    case 'save': {
+      const n = parseInt(a, 10);
+      if(n >= 1 && n <= 3) saveSlot(n);
+      else addLine('err', '  用法：save 1|2|3');
+      return;
+    }
+
+    case 'load': {
+      const n = parseInt(a, 10);
+      if(n >= 1 && n <= 3) loadSlot(n);
+      else addLine('err', '  用法：load 1|2|3');
+      return;
+    }
+
+    case 'log':
+      screen.scrollTo({ top: 0, behavior: 'smooth' });
+      addLine('hint', '  >> 已回到本次對話開頭。輸入 bottom 回到最新。');
+      return;
+
+    case 'bottom':
+      stick = true; scrollDown(); return;
+
+    case 'cls':
+      out.innerHTML = ''; return;
+
+    case 'gallery':
+      printGallery(); return;
+
+    case 'title':
+      cmdTitle(rest); return;
+
+    case 'exit': case 'quit':
+      addLine('', '  再見。');
+      setMode('off', '');
+      input.disabled = true;
+      return;
+
+    default:
+      addLine('err', "  '" + esc(c) + "' 不是內部或外部命令，也不是可執行的程式。");
+      addLine('hint', '  輸入 help 查看可用指令。');
+  }
+}
+
+function printHelp(){
+  blank();
+  addLine('chapter', '  ── 遊戲 ──');
+  addLine('hint', '  Enter          繼續（對話打到一半時再按一次會顯示全文）');
+  addLine('hint', '  Ctrl（按住）   快進');
+  addLine('hint', '  skip           直接跳到下一個選擇');
+  addLine('hint', '  auto / stop    自動播放 開 / 關');
+  addLine('hint', '  speed 1|2|3    文字速度');
+  addLine('hint', '  music on|off   環境音樂');
+  addLine('hint', '  save 1|2|3     存檔　　load 1|2|3　讀檔');
+  addLine('hint', '  log / bottom   回到開頭 / 回到最新');
+  addLine('hint', '  gallery        結局回廊');
+  addLine('hint', '  title          回標題（title 文字 可改視窗標題）');
+  addLine('hint', '  cls  exit      清畫面 / 離開');
+  blank();
+  addLine('chapter', '  ── 系統 ──');
+  addLine('hint', '  dir /a         列出檔案（/a 顯示隱藏檔）');
+  addLine('hint', '  cd &lt;路徑&gt;      切換目錄（cd .. 上一層、cd \\ 根目錄）');
+  addLine('hint', '  type &lt;檔名&gt;    讀取文字檔');
+  addLine('hint', '  tree           目錄樹');
+  addLine('hint', '  echo 文字 &gt; 檔名   寫入檔案');
+  addLine('hint', '  del &lt;檔名&gt;     刪除自己寫的檔案');
+  addLine('hint', '  attrib         檔案屬性');
+  addLine('hint', '  del &lt;檔名&gt;     刪除檔案（會真的消失）');
+  addLine('hint', '  restore &lt;檔名&gt; 還原刪掉的檔案（不帶參數看清單）');
+  addLine('hint', '  color 0a|0c|0e|09   改變文字顏色');
+  addLine('hint', '  set / vol      環境變數 / 磁碟標籤');
+  addLine('hint', '  whoami / ver / date / time');
+  addLine('hint', '  systeminfo     系統資訊（試試看）');
+  addLine('hint', '  tasklist / taskkill / netstat / ping &lt;主機&gt;');
+  blank();
+  addLine('hint', '  （有些東西不在這張表上。）');
+  blank();
+}
+
+/* ==========================================================
+   8. 流程
+   ========================================================== */
+function toTitle(){
+  cfg.auto = false; ff = 0;
+  choiceOpen = false;
+  sceneName = ''; ops = []; ptr = 0;
+  cwd = 'C:\\月台';
+  out.innerHTML = '';
+  bootScreen();
+}
+
+function bootScreen(){
+  addLine('hint', 'Microsoft Windows [版本 10.0.19045.4291]');
+  addLine('hint', '(c) Microsoft Corporation. 保留所有權利。');
+  if(plays > 0) addLine('hint', '　（第 ' + plays + ' 次啟動）');
+  if(plays >= 3) addLine('hint', '　這個視窗好像記得你。');
+  blank();
+  addLine('', 'C:\\月台&gt; <span style="color:#f2f2f2">月台.exe</span>');
+  blank();
+  addLine('chapter', '  ==============================================');
+  addLine('big',     '    月　台　　T H E   P L A T F O R M');
+  addLine('scene',   '    「列車進站的時候，她還是沒有上車。」');
+  addLine('chapter', '  ==============================================');
+  blank();
+  addLine('', '  1. 開始遊戲');
+  addLine('', '  2. 繼續遊戲');
+  addLine('', '  3. 結局回廊');
+  addLine('', '  4. 操作說明');
+  addLine('', '  0. 結束');
+  blank();
+  addLine('hint', '  輸入編號後按 Enter。　·　Ctrl 快進　·　skip 跳過　·　dir 看看資料夾');
+  blank();
+  setMode('menu', 'C:\\月台> ');
+  scrollDown();
+}
+
+function askName(){
+  blank();
+  addLine('', '  請輸入你的名字（直接按 Enter 使用「悠斗」）：');
+  setMode('name', '名字> ');
+}
+
+function startNew(){
+  plays += 1;
+  try { localStorage.setItem(PLAY_KEY, plays); } catch(e){}
+  state.aff = 0; state.flags = {}; state.chapter = '序章';
+  cfg.auto = false; ff = 0; choiceOpen = false;
+  out.innerHTML = '';
+  addLine('ok', '  > 月台.exe 已啟動');
+  blank();
+  Music.start('calm');
+  loadScene('s0', 0);
+}
+
+function continueGame(){
+  let best = null, bestI = 0;
+  for(let i = 1; i <= 3; i++){
+    const d = readSlot(i);
+    if(d && (!best || d.time > best.time)){ best = d; bestI = i; }
+  }
+  if(!best){ addLine('err', '  沒有可讀取的存檔。'); return; }
+  addLine('hint', '  > 讀取 SLOT ' + bestI + '（' + fmtTime(best.time) + '）');
+  restore(best);
+}
+
+function menuInput(v){
+  if(v === '1'){ askName(); return; }
+  if(v === '2'){ continueGame(); return; }
+  if(v === '3'){ printGallery(); blank(); addLine('hint', '  輸入編號後按 Enter。'); return; }
+  if(v === '4'){ printHelp(); addLine('hint', '  輸入編號後按 Enter。'); return; }
+  if(v === '0'){
+    addLine('', '  再見。');
+    setMode('off', '');
+    input.disabled = true;
+    return;
+  }
+  doCommand(v);
+}
+
+/* ==========================================================
+   9. 輸入
+   ========================================================== */
+function submit(){
+  const v = input.value.trim();
+  input.value = '';
+
+  if(v){ cmdHistory.push(v); histIdx = cmdHistory.length; }
+
+  if(awaiting === 'menu'){
+    if(!v) return;
+    echo(v); menuInput(v); return;
+  }
+  if(awaiting === 'name'){
+    state.name = (v || '悠斗').slice(0, 6);
+    addLine('hint', '  > ' + state.name);
+    startNew();
+    return;
+  }
+  if(awaiting === 'choice'){
+    if(!v) return;
+    const n = parseInt(v, 10);
+    if(n >= 1 && n <= choiceOptions.length) pickChoice(n - 1);
+    else addLine('err', '  請輸入 1-' + choiceOptions.length + '。');
+    return;
+  }
+  if(awaiting === 'end'){
+    if(v === '1'){ toTitle(); return; }
+    if(v === '2'){ askName(); return; }
+    if(v === '3'){ printGallery(); addLine('hint', '  1. 回到標題　2. 重新開始　3. 結局回廊　0. 結束'); return; }
+    if(v === '0'){ addLine('', '  再見。'); setMode('off', ''); input.disabled = true; return; }
+    if(v) doCommand(v);
+    return;
+  }
+  if(awaiting === 'off') return;
+
+  // advance 模式
+  if(!v){ advance(); return; }
+  echo(v);
+  doCommand(v);
+}
+
+input.addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); submit(); return; }
+  if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(histIdx > 0){ histIdx--; input.value = cmdHistory[histIdx] || ''; }
+    return;
+  }
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    if(histIdx < cmdHistory.length - 1){ histIdx++; input.value = cmdHistory[histIdx] || ''; }
+    else { histIdx = cmdHistory.length; input.value = ''; }
+    return;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if(!document.querySelector('#xp-dlg').hidden){
+    if(e.key === 'Escape') closeXpDialog();
+    return;
+  }
+  if(!document.querySelector('#reboot').hidden) return;
+  if(!document.querySelector('#bsod').hidden) return;
+  if(minimized) return;
+  if(document.activeElement !== input) input.focus();
+  if(e.key === 'Control' && ff !== 2){
+    e.preventDefault();
+    if(ff !== 1){ ff = 1; if(typingNode) finishTyping(); }
+  }
+  if(e.key === 'Escape'){ e.preventDefault(); cfg.auto = false; ff = 0; }
+});
+
+document.addEventListener('keyup', e => {
+  if(e.key === 'Control' && ff === 1) ff = 0;
+});
+
+screen.addEventListener('click', e => {
+  if(e.target.closest('.choice-item')) return;
+  input.focus();
+});
+
+/* ---- 假視窗控制 ---- */
+const winEl    = document.querySelector('#win');
+const deskEl   = document.querySelector('#desk');
+const tbApp    = document.querySelector('#tb-app');
+const xpDlg    = document.querySelector('#xp-dlg');
+const rbEl     = document.querySelector('#reboot');
+let minimized = false, maximized = false, closingApp = false;
+
+function minimizeWin(){
+  if(minimized || closingApp) return;
+  minimized = true;
+  winEl.classList.add('min');
+  tbApp.classList.add('mini');
+  input.blur();
+}
+
+function restoreWin(){
+  if(!minimized) return;
+  minimized = false;
+  winEl.classList.remove('min');
+  tbApp.classList.remove('mini');
+  addLine('hint', '  （視窗回來了。）');
+  scrollDown();
+  input.focus();
+}
+
+function toggleMax(){
+  maximized = !maximized;
+  deskEl.classList.toggle('maxed', maximized);
+  document.querySelector('.b-max').textContent = maximized ? '❐' : '▢';
+  addLine('hint', maximized ? '  （全螢幕了。故事沒有變大。）' : '  （回到視窗模式。）');
+  scrollDown();
+}
+
+function openXpDialog(){
+  if(closingApp) return;
+  xpDlg.hidden = false;
+  const btn = document.querySelector('[data-xp="cancel"]');
+  if(btn) btn.focus();
+}
+
+function closeXpDialog(){
+  xpDlg.hidden = true;
+  if(!minimized) input.focus();
+}
+
+function endApp(){
+  if(closingApp) return;
+  closingApp = true;
+  closeXpDialog();
+  winEl.classList.add('closing');
+  setTimeout(() => {
+    winEl.style.visibility = 'hidden';
+    runReboot();
+  }, 420);
+}
+
+/* ---- 假重開機流程 ---- */
+const RB_STAGES = [
+  { d: 1900, html: `<div class="rb rb-shutdown">
+      <div class="sd-logo">Windows <b>XP</b></div>
+      <div class="sd-text">Windows 正在關機...</div>
+      <div class="sd-bar"><i></i></div>
+      <div class="sd-foot">請稍候，正在儲存您的設定</div>
+    </div>` },
+  { d: 2500, html: `<div class="rb rb-bios"><pre>Award Modular BIOS v4.51PG, An Energy Star Ally
+Copyright (C) 1984-2001, Award Software, Inc.
+
+月台 BIOS v1.0.4
+Main Processor : Pentium III 866MHz
+Memory Testing : 524288K OK
+
+Detecting IDE Primary Master   ... 月台.exe
+Detecting IDE Primary Slave    ... None
+Detecting IDE Secondary Master ... None
+
+Press DEL to enter SETUP, F8 for Boot Menu</pre></div>` },
+  { d: 3200, html: `<div class="rb rb-boot">
+      <div class="bt-logo"><span class="bt-ms">Microsoft</span><span class="bt-win">Windows</span><span class="bt-xp">XP</span></div>
+      <div class="bt-bar"><i></i><i></i><i></i></div>
+      <div class="bt-foot">Copyright © Microsoft Corporation</div>
+    </div>` },
+  { d: 3900, html: null }
+];
+
+let rbIndex = 0, rbTimer = null;
+let rebootPrevMode = 'advance', rebootPrevChoices = [];
+
+function runReboot(){
+  rebootPrevMode = awaiting;
+  rebootPrevChoices = choiceOptions.slice();
+  rbEl.hidden = false;
+  rbIndex = 0;
+  rbEl.innerHTML = '';
+  showRebootStage();
+}
+
+function showRebootStage(){
+  if(rbIndex >= RB_STAGES.length){ finishReboot(); return; }
+  const s = RB_STAGES[rbIndex++];
+  rbEl.innerHTML = s.html === null ? oobeHTML() : s.html;
+  clearTimeout(rbTimer);
+  rbTimer = setTimeout(showRebootStage, s.d);
+}
+
+function oobeHTML(){
+  return '<div class="rb rb-oobe"><div class="ob-win">'
+    + '<div class="ob-side"><div class="ob-brand">Windows<span>XP</span></div>'
+    + '<div class="ob-side-txt">歡迎使用<br>Microsoft Windows XP</div></div>'
+    + '<div class="ob-main">'
+    + '<h2>歡迎使用 Microsoft Windows XP</h2>'
+    + '<p class="ob-sub">正在為您的電腦進行首次設定。</p>'
+    + '<ul class="ob-steps">'
+    + '<li class="on">安裝裝置</li>'
+    + '<li class="on">設定使用者</li>'
+    + '<li>完成</li>'
+    + '</ul>'
+    + '<div class="ob-user">使用者名稱：<b>' + esc(state.name) + '</b></div>'
+    + '<div class="ob-prog"><i></i></div>'
+    + '</div></div></div>';
+}
+
+function finishReboot(){
+  if(rbEl.hidden) return;
+  clearTimeout(rbTimer);
+  rbEl.hidden = true;
+  rbEl.innerHTML = '';
+  closingApp = false;
+  winEl.classList.remove('closing');
+  winEl.style.visibility = '';
+  reboots += 1;
+  try { localStorage.setItem(REBOOT_KEY, reboots); } catch(e){}
+  deskEl.classList.add('bliss');
+  setWindowTitle('');
+  out.innerHTML = '';
+
+  if(rebootPrevMode === 'menu'){ bootScreen(); input.focus(); return; }
+  if(rebootPrevMode === 'end'){ showEnding(lastEndingId); return; }
+
+  addLine('hint', 'Microsoft Windows [版本 5.1.2600]');
+  addLine('hint', '(C) Copyright 1985-2001 Microsoft Corp.');
+  blank();
+  addLine('hint', '  （第一次啟動。正在套用使用者設定……）');
+
+  setTimeout(() => {
+    addLine('ok', '  使用者名稱：' + esc(state.name));
+    blank();
+    addLine('', 'C:\\Documents and Settings\\' + esc(state.name) + '&gt; <span style="color:#f2f2f2">dir C:\\月台</span>');
+    blank();
+    addLine('hint', '  （這台電腦是新的。）');
+    addLine('hint', '  （可是 C:\\月台 還在。）');
+    addLine('hint', '  輸入 dir 看看。');
+    blank();
+    addLine('hint', '  · 重設次數：' + reboots);
+    addLine('', '');
+    scrollDown();
+
+    if(rebootPrevMode === 'choice' && rebootPrevChoices.length){
+      addLine('hint', '  （剛才的選項還在。）');
+      showChoices(rebootPrevChoices);
+    } else {
+      setMode('advance');
+    }
+    input.focus();
+  }, 800);
+}
+
+rbEl.addEventListener('click', () => { if(!rbEl.hidden) finishReboot(); });
+document.querySelector('#bsod').addEventListener('click', endBSOD);
+
+document.querySelector('#bar').addEventListener('click', e => {
+  const b = e.target.closest('i');
+  if(!b) return;
+  if(b.classList.contains('b-min')) minimizeWin();
+  else if(b.classList.contains('b-max')) toggleMax();
+  else if(b.classList.contains('b-cls')) openXpDialog();
+});
+
+tbApp.addEventListener('click', restoreWin);
+
+document.querySelector('#tb-start').addEventListener('click', () => {
+  if(minimized) restoreWin();
+  addLine('hint', '  （開始功能表被移除了。有人把它刪掉了。）');
+  scrollDown();
+});
+
+xpDlg.addEventListener('click', e => {
+  if(e.target === xpDlg){ closeXpDialog(); return; }
+  const btn = e.target.closest('[data-xp]');
+  if(!btn) return;
+  if(btn.dataset.xp === 'end') endApp();
+  else closeXpDialog();
+});
+document.querySelector('#xp-x').addEventListener('click', closeXpDialog);
+
+/* 視窗失焦時停止快進 */
+window.addEventListener('blur', () => { ff = 0; });
+
+/* ==========================================================
+   10. 音樂（WebAudio 合成）
+   ========================================================== */
+const Music = (() => {
+  let ctx = null, master = null, timer = null, mood = null, playing = false;
+  const CH = {
+    calm:  [[57,60,64],[53,57,60],[55,59,62],[50,53,57]],
+    warm:  [[55,59,62],[50,54,57],[57,60,64],[53,57,60]],
+    sad:   [[57,60,64],[55,58,62],[53,57,60],[52,55,59]],
+    night: [[57,64,69],[55,62,67],[53,60,65],[50,57,62]],
+    tense: [[52,55,58],[53,56,59],[51,54,57],[50,53,56]]
+  };
+  const f = m => 440 * Math.pow(2, (m - 69) / 12);
+  let idx = 0;
+
+  function ensure(){
+    if(ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1050; lp.Q.value = .55;
+    const dl = ctx.createDelay(1.0); dl.delayTime.value = .5;
+    const fb = ctx.createGain(); fb.gain.value = .33;
+    const wet = ctx.createGain(); wet.gain.value = .28;
+    master.connect(lp); lp.connect(ctx.destination);
+    master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ctx.destination);
+  }
+
+  function playChord(notes, dur){
+    const t = ctx.currentTime;
+    notes.forEach(n => {
+      [-5, 5].forEach(det => {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f(n);
+        o.detune.value = det;
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        o.connect(g); g.connect(master);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.024, t + 2.6);
+        g.gain.setValueAtTime(0.024, t + dur - 1.6);
+        g.gain.linearRampToValueAtTime(0, t + dur);
+        o.start(t); o.stop(t + dur + .2);
+      });
+    });
+  }
+
+  function tick(){
+    if(!playing || !ctx) return;
+    const list = CH[mood] || CH.calm;
+    playChord(list[idx % list.length], 6.8);
+    idx++;
+  }
+
+  function start(m){
+    if(!cfg.music) return;
+    ensure();
+    if(!ctx) return;
+    if(ctx.state === 'suspended') ctx.resume();
+    mood = m || mood || 'calm';
+    if(playing) return;
+    playing = true;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.linearRampToValueAtTime(.8, ctx.currentTime + 3);
+    idx = 0;
+    tick();
+    timer = setInterval(tick, 6800);
+  }
+
+  function setMood(m){
+    if(!m || m === mood) return;
+    mood = m;
+    if(playing) idx = 0;
+  }
+
+  function stop(){
+    playing = false;
+    clearInterval(timer);
+    if(!ctx) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
+  }
+
+  return { start, setMood, stop };
+})();
+
+/* ==========================================================
+   11. 啟動
+   ========================================================== */
+if(reboots > 0) document.querySelector('#desk').classList.add('bliss');
+bootScreen();
+input.focus();
+
+window.__yuetai = { state, cfg, STORY, ENDINGS, loadScene, advance, skipToDecision, readSlot, snapshot };
+
+</script>
+</body>
+</html>
